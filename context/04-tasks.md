@@ -11,7 +11,7 @@
 ## Phase 1: Android data
 - [x] Add dependencies and INTERNET permission; build passes
 - [x] Models.kt, with unit tests that parse the saved JSON
-- [ ] Schedule.kt, with tests: normal weekend, sprint weekend, missing time, empty list
+- [x] Schedule.kt, with tests: normal weekend, sprint weekend, missing time, empty list
 - [ ] JolpicaApi.kt and Repository.kt with DataStore cache
 
 ## Phase 2: Android widget

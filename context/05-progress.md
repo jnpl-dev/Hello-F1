@@ -15,3 +15,9 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Added data/Models.kt and data/ModelsTest.kt (6 tests parsing all 5 fixtures plus missing/empty cases).
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 6 tests passed.
 - Open issues: none for this task.
+
+## 2026-12-30 - Schedule.kt
+- Added domain/Schedule.kt: scheduleFor, nextSession (earliest future session; race stays visible up to 3h after start), timeRemaining/formatTimeRemaining; skips missing/blank/invalid session times.
+- Added domain/ScheduleTest.kt: 5 tests covering normal weekend, sprint weekend, missing time, empty list, time remaining formatting.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed total.
+- Open issues: none.
