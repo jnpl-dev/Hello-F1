@@ -33,7 +33,7 @@
 - [x] Weather
 
 ## Phase 5: design (after Phase 2 works)
-- [ ] Download Exo 2 (you) and add it to res/font
+- [x] Download Exo 2 (you) and add it to res/font
 - [ ] Apply theme A colors and sizes
 - [ ] Custom font for heading and countdown on Android
 - [ ] Test the font in a Scriptable widget

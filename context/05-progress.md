@@ -87,3 +87,8 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Updated widget/F1Widget.kt to show "Weather — description, temp°C, N% rain" plus "Weather data by Open-Meteo.com" credit when forecast matches next session; credit also added to MainActivity.
 - Verification: build/tests passed (14 tests: Models 6, Schedule 5, Weather 3). Verified live Open-Meteo URL/response contains hourly time/temperature_2m/precipitation_probability/weather_code; installed on vivo V2301A, refreshed, MainActivity shows weather credit. Live off-season has no next session, so weather is correctly hidden on device; per-session weather display not visually verified until next race.
 - Open issue: none.
+
+## 2026-12-30 - Exo 2 font files
+- Added Exo 2 static TTFs to app/src/main/res/font as exo2_regular.ttf (Exo2-Regular.ttf) and exo2_bold.ttf (Exo2-Bold.ttf); Android resource names must be lowercase with no hyphens.
+- Verification: `./gradlew.bat assembleDebug --rerun-tasks` BUILD SUCCESSFUL; APK contains res/font/exo2_bold.ttf and res/font/exo2_regular.ttf.
+- Open issue: none.
