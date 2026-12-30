@@ -1,15 +1,30 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.QualifyingResult
@@ -26,6 +41,34 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private val NightBackground = ColorProvider(Color(0xFF15151E))
+private val NightText = ColorProvider(Color(0xFFFFFFFF))
+private val NightMuted = ColorProvider(Color(0xFFA0A0AD))
+private val NightAccent = ColorProvider(Color(0xFFFF3B30))
+
+private val TitleStyle = TextStyle(
+    color = NightText,
+    fontSize = 18.sp,
+    fontWeight = FontWeight.Bold
+)
+private val CountdownStyle = TextStyle(
+    color = NightAccent,
+    fontSize = 28.sp,
+    fontWeight = FontWeight.Bold
+)
+private val BodyStyle = TextStyle(color = NightText, fontSize = 13.sp)
+private val ValueStyle = TextStyle(
+    color = NightText,
+    fontSize = 13.sp,
+    fontWeight = FontWeight.Bold
+)
+private val LabelStyle = TextStyle(color = NightMuted, fontSize = 11.sp)
+private val SectionStyle = TextStyle(
+    color = NightAccent,
+    fontSize = 11.sp,
+    fontWeight = FontWeight.Bold
+)
+
 class F1Widget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = Repository(context)
@@ -34,6 +77,7 @@ class F1Widget : GlanceAppWidget() {
         val now = Instant.now()
         val session = nextSession(races, now)
         val weather = session?.let { weatherAt(repository.weather(), it.start) }
+        val weatherText = weather?.let { weatherSummary(it) }
         val allDrivers = repository.driverStandings()
         val allConstructors = repository.constructorStandings()
         val lastRace = repository.lastRace()
@@ -55,64 +99,158 @@ class F1Widget : GlanceAppWidget() {
             allDrivers.isNotEmpty() || allConstructors.isNotEmpty()
 
         provideContent {
-            Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
+            Column(
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .background(NightBackground)
+                    .cornerRadius(22.dp)
+                    .padding(12.dp)
+            ) {
                 if (session != null) {
-                    Text(session.grandPrixName)
-                    Text(session.type.label)
-                    Text(formatLocalTime(session.start))
+                    AccentTitle(session.grandPrixName)
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(
+                        text = session.type.label.uppercase(Locale.getDefault()),
+                        style = LabelStyle
+                    )
                     val remaining = formatTimeRemaining(lastUpdated ?: now, session.start)
                     if (remaining != null) {
-                        Text(remaining)
+                        Spacer(GlanceModifier.height(4.dp))
+                        Text(text = remaining, style = CountdownStyle)
                     }
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(text = formatLocalTime(session.start), style = BodyStyle)
                 } else if (hasCache) {
-                    Text("Off-season")
+                    AccentTitle("Off-season")
                 } else {
-                    Text("No data yet")
-                    Text("Open app and tap Refresh now")
+                    AccentTitle("No data yet")
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(text = "Open app and tap Refresh now", style = LabelStyle)
                 }
 
                 if (lastUpdated != null) {
-                    Text(formatUpdatedTime(lastUpdated))
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(text = formatUpdatedTime(lastUpdated), style = LabelStyle)
                 }
 
-                if (weather != null) {
-                    weatherSummary(weather)?.let {
-                        Text("Weather — $it")
-                        Text("Weather data by Open-Meteo.com")
-                    }
+                if (weatherText != null) {
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Weather")
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(text = weatherText, style = BodyStyle)
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(text = "Weather data by Open-Meteo.com", style = LabelStyle)
                 }
 
                 if (qualifyingGrid.isNotEmpty()) {
-                    Text("Qualifying — ${qualifyingRace?.raceName}")
-                    qualifyingGrid.forEach { Text(qualifyingRow(it)) }
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Qualifying — ${qualifyingRace?.raceName}")
+                    Spacer(GlanceModifier.height(4.dp))
+                    qualifyingGrid.forEachIndexed { index, result ->
+                        if (index > 0) Spacer(GlanceModifier.height(4.dp))
+                        Text(text = qualifyingRow(result), style = BodyStyle)
+                    }
                 }
 
                 if (podium.isNotEmpty()) {
-                    Text("Podium — ${lastRace?.raceName}")
-                    podium.forEach { Text(podiumRow(it)) }
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Podium — ${lastRace?.raceName}")
+                    Spacer(GlanceModifier.height(4.dp))
+                    podium.forEachIndexed { index, result ->
+                        if (index > 0) Spacer(GlanceModifier.height(4.dp))
+                        Text(text = podiumRow(result), style = BodyStyle)
+                    }
                 }
 
                 if (favDriver != null) {
-                    Text("Favourite driver")
-                    Text(driverWithGap(favDriver, allDrivers.firstOrNull()?.points))
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Favourite driver")
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(
+                        text = driverWithGap(favDriver, allDrivers.firstOrNull()?.points),
+                        style = BodyStyle
+                    )
                 }
 
                 if (favConstructor != null) {
-                    Text("Favourite team")
-                    Text(constructorWithGap(favConstructor, allConstructors.firstOrNull()?.points))
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Favourite team")
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(
+                        text = constructorWithGap(
+                            favConstructor,
+                            allConstructors.firstOrNull()?.points
+                        ),
+                        style = BodyStyle
+                    )
                 }
 
                 if (drivers.isNotEmpty()) {
-                    Text("Drivers")
-                    drivers.forEach { Text(driverRow(it)) }
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Drivers")
+                    Spacer(GlanceModifier.height(4.dp))
+                    drivers.forEachIndexed { index, standing ->
+                        if (index > 0) Spacer(GlanceModifier.height(4.dp))
+                        StatRow(driverListLeft(standing), standing.points)
+                    }
                 }
 
                 if (constructors.isNotEmpty()) {
-                    Text("Teams")
-                    constructors.forEach { Text(constructorRow(it)) }
+                    Spacer(GlanceModifier.height(10.dp))
+                    SectionHeader("Teams")
+                    Spacer(GlanceModifier.height(4.dp))
+                    constructors.forEachIndexed { index, standing ->
+                        if (index > 0) Spacer(GlanceModifier.height(4.dp))
+                        StatRow(constructorListLeft(standing), standing.points)
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AccentTitle(text: String) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = GlanceModifier
+                .width(3.dp)
+                .height(20.dp)
+                .background(NightAccent)
+        ) {}
+        Spacer(GlanceModifier.width(8.dp))
+        Text(
+            text = text,
+            modifier = GlanceModifier.defaultWeight(),
+            style = TitleStyle
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text.uppercase(Locale.getDefault()),
+        style = SectionStyle
+    )
+}
+
+@Composable
+private fun StatRow(left: String, right: String) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = left,
+            modifier = GlanceModifier.defaultWeight(),
+            style = BodyStyle,
+            maxLines = 1
+        )
+        Text(text = right, style = ValueStyle)
     }
 }
 
@@ -123,6 +261,16 @@ private fun formatLocalTime(instant: Instant): String =
 private fun formatUpdatedTime(instant: Instant): String =
     DateTimeFormatter.ofPattern("'Updated' d MMM, HH:mm", Locale.getDefault())
         .format(instant.atZone(ZoneId.systemDefault()))
+
+private fun driverListLeft(standing: DriverStanding): String {
+    val position = standing.position ?: standing.positionText
+    return "$position. ${standing.driver.givenName} ${standing.driver.familyName}"
+}
+
+private fun constructorListLeft(standing: ConstructorStanding): String {
+    val position = standing.position ?: standing.positionText
+    return "$position. ${standing.constructor.name}"
+}
 
 private fun driverRow(standing: DriverStanding): String {
     val position = standing.position ?: standing.positionText

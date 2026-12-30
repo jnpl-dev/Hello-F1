@@ -34,7 +34,7 @@
 
 ## Phase 5: design (after Phase 2 works)
 - [x] Download Exo 2 (you) and add it to res/font
-- [ ] Apply theme A colors and sizes
+- [x] Apply theme A colors and sizes
 - [ ] Custom font for heading and countdown on Android
 - [ ] Test the font in a Scriptable widget
 - [ ] Try themes B and C, then pick one

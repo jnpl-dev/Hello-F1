@@ -92,3 +92,8 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Added Exo 2 static TTFs to app/src/main/res/font as exo2_regular.ttf (Exo2-Regular.ttf) and exo2_bold.ttf (Exo2-Bold.ttf); Android resource names must be lowercase with no hyphens.
 - Verification: `./gradlew.bat assembleDebug --rerun-tasks` BUILD SUCCESSFUL; APK contains res/font/exo2_bold.ttf and res/font/exo2_regular.ttf.
 - Open issue: none.
+
+## 2026-12-30 - Theme A colors and sizes
+- Applied Theme A Night palette to the Glance widget in widget/F1Widget.kt: background #15151E with 22dp corner radius, text #FFFFFF, muted labels #A0A0AD, accent #FF3B30, padding 12dp, 3dp accent bar beside the 18sp bold title, countdown 28sp bold accent, 13sp rows with bold right-aligned points, 11sp muted labels, 11sp bold accent section headers, 4dp row gaps and 10dp section gaps.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL (14 tests); installed on vivo V2301A; home-screen screenshot confirmed the dark rounded widget, accent title bar, "Off-season", muted Updated line, accent "PODIUM — ABU DHABI GRAND PRIX", and 13sp podium rows.
+- Open issues: 4x2 placement still clips content below the first two podium rows (pre-existing; resize the widget for full content); MainActivity/app UI not restyled in this task; countdown and active-session styling not visually verified during the off-season.
