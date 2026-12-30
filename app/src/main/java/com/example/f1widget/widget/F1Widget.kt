@@ -10,13 +10,40 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
+import com.example.f1widget.data.Repository
+import com.example.f1widget.domain.formatTimeRemaining
+import com.example.f1widget.domain.nextSession
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class F1Widget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val repository = Repository(context)
+        val races = repository.races()
+        val lastUpdated = repository.lastUpdated()
+        val now = Instant.now()
+        val session = nextSession(races, now)
+
         provideContent {
             Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
-                Text("Hello F1")
+                if (session != null) {
+                    Text(session.grandPrixName)
+                    Text(session.type.label)
+                    Text(formatLocalTime(session.start))
+                    val remaining = formatTimeRemaining(lastUpdated ?: now, session.start)
+                    if (remaining != null) {
+                        Text(remaining)
+                    }
+                } else {
+                    Text("No session cached")
+                }
             }
         }
     }
 }
+
+private fun formatLocalTime(instant: Instant): String =
+    DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.getDefault())
+        .format(instant.atZone(ZoneId.systemDefault()))

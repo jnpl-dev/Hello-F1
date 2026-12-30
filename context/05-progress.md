@@ -40,3 +40,9 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Rebuilt, reinstalled on vivo V2301A; SessionWorker succeeded and user confirmed "Hello F1" appears on home screen. Task ticked.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed.
 - Open issues: none.
+
+## 2026-12-30 - Next session from cache
+- Updated widget/F1Widget.kt to read Repository cache only (no network), select nextSession from cached races, and show Grand Prix name, session label, local time, and countdown (relative to last refresh).
+- Shows "No session cached" when cache is empty.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed.
+- Open issues: on-device data display not yet verified because cache is empty until RefreshWorker/Refresh now (next task) populates it.
