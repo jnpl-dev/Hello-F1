@@ -33,3 +33,10 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Added widget/F1Widget.kt, widget/F1WidgetReceiver.kt, res/xml/f1_widget_info.xml, manifest receiver.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed; installed on vivo V2301A; dumpsys appwidget shows F1WidgetReceiver provider registered.
 - Open issue: task left unticked pending manual add to home screen and visual confirmation of "Hello F1".
+
+## 2026-12-30 - Fix Glance widget content
+- User reported "Can't show content"; logcat showed `NoSuchMethodError` for `provideContent(GlanceAppWidget, Function0, Continuation)` because the Compose compiler plugin was missing.
+- Approved by user: added `org.jetbrains.kotlin.plugin.compose` 2.2.20 to libs.versions.toml, root build.gradle.kts, app/build.gradle.kts; documented it in context/docs/android-glance.md.
+- Rebuilt, reinstalled on vivo V2301A; SessionWorker succeeded and user confirmed "Hello F1" appears on home screen. Task ticked.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed.
+- Open issues: none.

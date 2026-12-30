@@ -15,7 +15,7 @@
 - [x] JolpicaApi.kt and Repository.kt with DataStore cache
 
 ## Phase 2: Android widget
-- [ ] Static "Hello" Glance widget appears on the home screen
+- [x] Static "Hello" Glance widget appears on the home screen
 - [ ] Next session from cache
 - [ ] RefreshWorker and "Refresh now" button
 - [ ] Driver and team top 5

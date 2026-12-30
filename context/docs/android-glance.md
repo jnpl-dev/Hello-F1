@@ -10,6 +10,7 @@ compileSdk 35 or higher, minSdk 26 (java.time).
 - androidx.datastore:datastore-preferences
 - com.squareup.okhttp3:okhttp
 - org.jetbrains.kotlinx:kotlinx-serialization-json (+ plugin org.jetbrains.kotlin.plugin.serialization, same version as Kotlin)
+- Plugin org.jetbrains.kotlin.plugin.compose (same version as Kotlin; required for Glance @Composable lambdas such as provideContent)
 For unlisted versions use the latest stable the IDE offers; add them to gradle/libs.versions.toml.
 
 ## Widget
