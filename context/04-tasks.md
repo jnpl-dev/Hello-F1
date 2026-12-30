@@ -19,7 +19,7 @@
 - [x] Next session from cache
 - [x] RefreshWorker and "Refresh now" button
 - [x] Driver and team top 5
-- [ ] Off-season, offline and first-run states
+- [x] Off-season, offline and first-run states
 
 ## Phase 3: iOS
 - [ ] Script shows next session (medium widget)

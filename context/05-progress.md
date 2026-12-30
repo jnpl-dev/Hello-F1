@@ -57,3 +57,8 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Updated widget/F1Widget.kt to read driver and constructor standings from cache and show "Drivers" and "Teams" top 5 rows with position, name, points (position falls back to positionText).
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed; installed on vivo V2301A, refreshed, screenshot confirmed driver top 5 (Antonelli 442, Verstappen 341, Russell 294, Norris 284, Hamilton 283).
 - Open issue: default 4x2 widget height clips rows after "Teams" heading; resize widget to large (4x4) to view team top 5, per design spec.
+
+## 2026-12-30 - Off-season, offline and first-run states
+- Updated widget/F1Widget.kt: cached data with no next session shows "Off-season"; empty cache shows "No data yet" + "Open app and tap Refresh now"; shows "Updated d MMM, HH:mm" from cache timestamp.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed. On vivo V2301A screenshot confirmed "Off-season" and "Updated 30 Dec, 14:21". Airplane mode + Refresh now showed "Refresh failed — showing cached data" without crash and kept cache/widget.
+- Open issues: none (first-run state covered by code path/empty model tests, not visually tested on device).

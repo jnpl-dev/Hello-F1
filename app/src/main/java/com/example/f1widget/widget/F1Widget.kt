@@ -29,6 +29,8 @@ class F1Widget : GlanceAppWidget() {
         val session = nextSession(races, now)
         val drivers = repository.driverStandings().take(5)
         val constructors = repository.constructorStandings().take(5)
+        val hasCache = lastUpdated != null || races.isNotEmpty() ||
+            drivers.isNotEmpty() || constructors.isNotEmpty()
 
         provideContent {
             Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
@@ -40,8 +42,15 @@ class F1Widget : GlanceAppWidget() {
                     if (remaining != null) {
                         Text(remaining)
                     }
+                } else if (hasCache) {
+                    Text("Off-season")
                 } else {
-                    Text("No session cached")
+                    Text("No data yet")
+                    Text("Open app and tap Refresh now")
+                }
+
+                if (lastUpdated != null) {
+                    Text(formatUpdatedTime(lastUpdated))
                 }
 
                 if (drivers.isNotEmpty()) {
@@ -60,6 +69,10 @@ class F1Widget : GlanceAppWidget() {
 
 private fun formatLocalTime(instant: Instant): String =
     DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.getDefault())
+        .format(instant.atZone(ZoneId.systemDefault()))
+
+private fun formatUpdatedTime(instant: Instant): String =
+    DateTimeFormatter.ofPattern("'Updated' d MMM, HH:mm", Locale.getDefault())
         .format(instant.atZone(ZoneId.systemDefault()))
 
 private fun driverRow(standing: DriverStanding): String {
