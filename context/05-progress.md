@@ -80,3 +80,10 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Also marked the Podium task as done in 04-tasks.md (tick was missed in the previous commit).
 - Verification: build/tests passed (11 tests, including 2026 qualifying fixture parsing); installed on vivo V2301A and refreshed successfully. Live `current/next/qualifying.json` returns season 2027 with no Races during the off-season, so the grid section is correctly hidden on device; per-race grid display not visually verified until next season's qualifying is published.
 - Open issue: none.
+
+## 2026-12-30 - Race weekend weather
+- Added WeatherResponse/HourlyWeather models, JolpicaApi.fetchWeather (Open-Meteo forecast URL with hourly temperature, precipitation probability, weather code, GMT, 16 days), weather cache key, and Repository weather fetch for the next session's circuit when the session is within 16 days (weather failures keep old cache and do not fail refresh).
+- Added domain/Weather.kt: UTC hour matching (with minute truncation), nullable array values, WMO weather code descriptions; added WeatherTest (3 tests).
+- Updated widget/F1Widget.kt to show "Weather — description, temp°C, N% rain" plus "Weather data by Open-Meteo.com" credit when forecast matches next session; credit also added to MainActivity.
+- Verification: build/tests passed (14 tests: Models 6, Schedule 5, Weather 3). Verified live Open-Meteo URL/response contains hourly time/temperature_2m/precipitation_probability/weather_code; installed on vivo V2301A, refreshed, MainActivity shows weather credit. Live off-season has no next session, so weather is correctly hidden on device; per-session weather display not visually verified until next race.
+- Open issue: none.
