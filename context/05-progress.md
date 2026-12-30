@@ -52,3 +52,8 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Updated MainActivity with periodic unique work "f1-refresh" every 3h with network constraint, and "Refresh now" button using Repository.refresh + updateAll with status text.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed; installed on vivo V2301A, tapped Refresh now via adb, status "Updated", DataStore f1_cache populated, WorkManager periodic job scheduled.
 - Open issue: live current/next.json returned season 2027 with empty Races (off-season as of 2026-12-30), so widget shows "No session cached" until the off-season state task. On-device next-session display during a season not yet verified; covered by Schedule unit tests with 2026 fixture.
+
+## 2026-12-30 - Driver and team top 5
+- Updated widget/F1Widget.kt to read driver and constructor standings from cache and show "Drivers" and "Teams" top 5 rows with position, name, points (position falls back to positionText).
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed; installed on vivo V2301A, refreshed, screenshot confirmed driver top 5 (Antonelli 442, Verstappen 341, Russell 294, Norris 284, Hamilton 283).
+- Open issue: default 4x2 widget height clips rows after "Teams" heading; resize widget to large (4x4) to view team top 5, per design spec.

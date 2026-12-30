@@ -18,7 +18,7 @@
 - [x] Static "Hello" Glance widget appears on the home screen
 - [x] Next session from cache
 - [x] RefreshWorker and "Refresh now" button
-- [ ] Driver and team top 5
+- [x] Driver and team top 5
 - [ ] Off-season, offline and first-run states
 
 ## Phase 3: iOS
