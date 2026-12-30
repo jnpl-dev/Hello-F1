@@ -14,6 +14,9 @@ Verified season endpoints (fixtures fetched from `2026/`):
 - {season}/last/qualifying.json (qualifying of the last race)
 Other documented paths:
 - current/next.json
+- current/driverstandings.json
+- current/constructorstandings.json
+- current/last/results.json
 - current/next/qualifying.json
 Note: `last/...` is the last race; `current/next/qualifying.json` is qualifying for the next race.
 

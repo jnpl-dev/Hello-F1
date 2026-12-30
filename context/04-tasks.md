@@ -12,7 +12,7 @@
 - [x] Add dependencies and INTERNET permission; build passes
 - [x] Models.kt, with unit tests that parse the saved JSON
 - [x] Schedule.kt, with tests: normal weekend, sprint weekend, missing time, empty list
-- [ ] JolpicaApi.kt and Repository.kt with DataStore cache
+- [x] JolpicaApi.kt and Repository.kt with DataStore cache
 
 ## Phase 2: Android widget
 - [ ] Static "Hello" Glance widget appears on the home screen

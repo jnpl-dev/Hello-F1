@@ -21,3 +21,10 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Added domain/ScheduleTest.kt: 5 tests covering normal weekend, sprint weekend, missing time, empty list, time remaining formatting.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed total.
 - Open issues: none.
+
+## 2026-12-30 - JolpicaApi.kt and Repository.kt
+- Added data/JolpicaApi.kt: OkHttp GET for current next races, standings, last results, next qualifying with `User-Agent: F1Widget/1.0`, HTTP error as IOException, 300ms spacing between requests.
+- Added data/Repository.kt: fetches all endpoints, stores raw JSON + updatedAt in Preferences DataStore, parses cached JSON into models, cache-only read methods return empty lists when absent; failed refresh leaves previous cache intact.
+- Restored documented current standings/results paths in context/docs/jolpica-api.md.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed.
+- Open issues: none.
