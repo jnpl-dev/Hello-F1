@@ -7,3 +7,11 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Added Glance 1.2.0, WorkManager 2.12.0, DataStore 1.3.0, OkHttp 5.4.0, kotlinx-serialization-json 1.9.0 and INTERNET permission.
 - Verification: `./gradlew.bat assembleDebug` BUILD SUCCESSFUL; `./gradlew.bat testDebugUnitTest` BUILD SUCCESSFUL (NO-SOURCE, no tests yet).
 - Open issues: docs/jolpica-api.md mismatches reported, awaiting approval to edit; app not yet run on a phone; OkHttp pinned to 5.4.0 (5.5.1 requires compileSdk 37); kotlinx-serialization-json pinned to 1.9.0 (newer stable requires Kotlin 2.3+).
+
+## 2026-12-30 - phone run, docs update, Models.kt
+- Ran debug APK on vivo V2301A via adb; MainActivity resumed successfully. Tick "runs on your phone".
+- Skipped OpenCode/Kilo connection and Scriptable (Android only).
+- Updated docs/jolpica-api.md with approved fixture findings (2026 endpoints, nullable/blank Q values, extra fields, confirmed Results/Qualifying shapes).
+- Added data/Models.kt and data/ModelsTest.kt (6 tests parsing all 5 fixtures plus missing/empty cases).
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 6 tests passed.
+- Open issues: none for this task.

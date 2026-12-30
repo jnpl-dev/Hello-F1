@@ -2,7 +2,7 @@
 
 ## Phase 0: setup (you)
 - [x] Android Studio, Git, Node.js, OpenCode installed
-- [ ] Empty Activity project (Kotlin DSL, minSdk 26) runs on your phone
+- [x] Empty Activity project (Kotlin DSL, minSdk 26) runs on your phone
 - [x] `git init` and first commit
 - [ ] OpenCode connected to Kilo (`opencode auth login`, then `/models`)
 - [ ] Scriptable installed on the iPhone
@@ -10,7 +10,7 @@
 
 ## Phase 1: Android data
 - [x] Add dependencies and INTERNET permission; build passes
-- [ ] Models.kt, with unit tests that parse the saved JSON
+- [x] Models.kt, with unit tests that parse the saved JSON
 - [ ] Schedule.kt, with tests: normal weekend, sprint weekend, missing time, empty list
 - [ ] JolpicaApi.kt and Repository.kt with DataStore cache
 
