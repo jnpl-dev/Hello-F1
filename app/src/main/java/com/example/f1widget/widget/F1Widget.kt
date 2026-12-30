@@ -15,8 +15,11 @@ import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.QualifyingResult
 import com.example.f1widget.data.RaceResult
 import com.example.f1widget.data.Repository
+import com.example.f1widget.domain.SessionWeather
 import com.example.f1widget.domain.formatTimeRemaining
 import com.example.f1widget.domain.nextSession
+import com.example.f1widget.domain.weatherAt
+import com.example.f1widget.domain.weatherDescription
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
@@ -30,6 +33,7 @@ class F1Widget : GlanceAppWidget() {
         val lastUpdated = repository.lastUpdated()
         val now = Instant.now()
         val session = nextSession(races, now)
+        val weather = session?.let { weatherAt(repository.weather(), it.start) }
         val allDrivers = repository.driverStandings()
         val allConstructors = repository.constructorStandings()
         val lastRace = repository.lastRace()
@@ -69,6 +73,13 @@ class F1Widget : GlanceAppWidget() {
 
                 if (lastUpdated != null) {
                     Text(formatUpdatedTime(lastUpdated))
+                }
+
+                if (weather != null) {
+                    weatherSummary(weather)?.let {
+                        Text("Weather — $it")
+                        Text("Weather data by Open-Meteo.com")
+                    }
                 }
 
                 if (qualifyingGrid.isNotEmpty()) {
@@ -123,6 +134,14 @@ private fun constructorRow(standing: ConstructorStanding): String {
     return "$position. ${standing.constructor.name} — ${standing.points} pts"
 }
 
+private fun weatherSummary(weather: SessionWeather): String? {
+    val parts = mutableListOf<String>()
+    weatherDescription(weather.weatherCode)?.let { parts += it }
+    weather.temperatureC?.let { parts += "${formatNumber(it)}°C" }
+    weather.precipitationProbability?.let { parts += "${formatNumber(it)}% rain" }
+    return if (parts.isEmpty()) null else parts.joinToString(", ")
+}
+
 private fun qualifyingRow(result: QualifyingResult): String =
     "${result.position}. ${result.driver.givenName} ${result.driver.familyName} — ${result.constructor.name}"
 
@@ -145,8 +164,8 @@ private fun gapSuffix(leaderPoints: String?, points: String): String? {
     val leader = leaderPoints?.toDoubleOrNull() ?: return null
     val own = points.toDoubleOrNull() ?: return null
     val gap = leader - own
-    return if (gap <= 0.0) "leader" else "gap ${formatGap(gap)}"
+    return if (gap <= 0.0) "leader" else "gap ${formatNumber(gap)}"
 }
 
-private fun formatGap(gap: Double): String =
-    BigDecimal.valueOf(gap).stripTrailingZeros().toPlainString()
+private fun formatNumber(value: Double): String =
+    BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()

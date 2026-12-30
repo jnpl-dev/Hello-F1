@@ -65,6 +65,7 @@ class MainActivity : Activity() {
         layout.addView(driverSpinner)
         layout.addView(teamLabel)
         layout.addView(teamSpinner)
+        layout.addView(TextView(this).apply { text = "Weather data by Open-Meteo.com" })
         setContentView(layout)
 
         loadFavouritesAndStandings()

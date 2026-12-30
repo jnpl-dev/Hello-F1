@@ -30,7 +30,7 @@
 - [x] Favourites
 - [x] Podium
 - [x] Qualifying grid
-- [ ] Weather
+- [x] Weather
 
 ## Phase 5: design (after Phase 2 works)
 - [ ] Download Exo 2 (you) and add it to res/font

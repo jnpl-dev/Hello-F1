@@ -161,3 +161,16 @@ data class QualifyingResult(
     @SerialName("Q2") val q2: String? = null,
     @SerialName("Q3") val q3: String? = null
 )
+
+@Serializable
+data class WeatherResponse(
+    val hourly: HourlyWeather? = null
+)
+
+@Serializable
+data class HourlyWeather(
+    val time: List<String?> = emptyList(),
+    @SerialName("temperature_2m") val temperature2m: List<Double?> = emptyList(),
+    @SerialName("precipitation_probability") val precipitationProbability: List<Double?> = emptyList(),
+    @SerialName("weather_code") val weatherCode: List<Int?> = emptyList()
+)

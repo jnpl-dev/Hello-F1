@@ -7,6 +7,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 private const val BASE_URL = "https://api.jolpi.ca/ergast/f1/"
+private const val WEATHER_BASE_URL = "https://api.open-meteo.com/v1/forecast"
 private const val USER_AGENT = "F1Widget/1.0"
 
 class JolpicaApi(
@@ -22,6 +23,24 @@ class JolpicaApi(
     suspend fun fetchLastResults(): String = fetch("current/last/results.json")
 
     suspend fun fetchNextQualifying(): String = fetch("current/next/qualifying.json")
+
+    suspend fun fetchWeather(latitude: String, longitude: String): String =
+        withContext(Dispatchers.IO) {
+            val url = "$WEATHER_BASE_URL?latitude=$latitude&longitude=$longitude" +
+                "&hourly=temperature_2m,precipitation_probability,weather_code" +
+                "&timezone=GMT&forecast_days=16"
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", USER_AGENT)
+                .build()
+
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("Open-Meteo request failed: HTTP ${response.code}")
+                }
+                response.body.string()
+            }
+        }
 
     private suspend fun fetch(path: String): String = withContext(Dispatchers.IO) {
         val request = Request.Builder()

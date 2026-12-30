@@ -7,6 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.f1widget.domain.nextSession
+import com.example.f1widget.domain.scheduleFor
+import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -20,6 +23,7 @@ private object CacheKeys {
     val constructorStandings = stringPreferencesKey("constructor_standings")
     val results = stringPreferencesKey("results")
     val qualifying = stringPreferencesKey("qualifying")
+    val weather = stringPreferencesKey("weather")
     val updatedAt = longPreferencesKey("updated_at")
     val favouriteDriver = stringPreferencesKey("favourite_driver")
     val favouriteConstructor = stringPreferencesKey("favourite_constructor")
@@ -42,6 +46,8 @@ class Repository(
         val results = api.fetchLastResults()
         delay(300)
         val qualifying = api.fetchNextQualifying()
+        delay(300)
+        val weather = fetchWeatherFor(races)
         val updatedAt = System.currentTimeMillis()
 
         appContext.cacheDataStore.edit { prefs ->
@@ -50,8 +56,24 @@ class Repository(
             prefs[CacheKeys.constructorStandings] = constructorStandings
             prefs[CacheKeys.results] = results
             prefs[CacheKeys.qualifying] = qualifying
+            if (weather != null) {
+                prefs[CacheKeys.weather] = weather
+            }
             prefs[CacheKeys.updatedAt] = updatedAt
         }
+    }
+
+    private suspend fun fetchWeatherFor(racesJson: String): String? {
+        val races = decode(racesJson)?.mrData?.raceTable?.races.orEmpty()
+        val now = Instant.now()
+        val session = nextSession(races, now) ?: return null
+        if (session.start.isAfter(now.plus(Duration.ofDays(16)))) return null
+        val race = races.firstOrNull { race ->
+            scheduleFor(race).any { it.start == session.start && it.type == session.type }
+        } ?: return null
+        val latitude = race.circuit.location.lat ?: return null
+        val longitude = race.circuit.location.longitude ?: return null
+        return runCatching { api.fetchWeather(latitude, longitude) }.getOrNull()
     }
 
     suspend fun races(): List<Race> =
@@ -75,6 +97,11 @@ class Repository(
 
     suspend fun nextQualifying(): List<QualifyingResult> =
         nextQualifyingRace()?.qualifyingResults.orEmpty()
+
+    suspend fun weather(): WeatherResponse? =
+        prefs()[CacheKeys.weather]?.let { raw ->
+            runCatching { json.decodeFromString<WeatherResponse>(raw) }.getOrNull()
+        }
 
     suspend fun lastUpdated(): Instant? =
         prefs()[CacheKeys.updatedAt]?.let { Instant.ofEpochMilli(it) }
