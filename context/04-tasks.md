@@ -27,7 +27,7 @@
 - [ ] Standings (widget parameter: next | drivers | teams)
 
 ## Phase 4: extras
-- [ ] Favourites
+- [x] Favourites
 - [ ] Podium
 - [ ] Qualifying grid
 - [ ] Weather

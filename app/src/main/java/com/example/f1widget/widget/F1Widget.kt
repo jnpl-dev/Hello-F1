@@ -15,6 +15,7 @@ import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.Repository
 import com.example.f1widget.domain.formatTimeRemaining
 import com.example.f1widget.domain.nextSession
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -27,10 +28,17 @@ class F1Widget : GlanceAppWidget() {
         val lastUpdated = repository.lastUpdated()
         val now = Instant.now()
         val session = nextSession(races, now)
-        val drivers = repository.driverStandings().take(5)
-        val constructors = repository.constructorStandings().take(5)
+        val allDrivers = repository.driverStandings()
+        val allConstructors = repository.constructorStandings()
+        val drivers = allDrivers.take(5)
+        val constructors = allConstructors.take(5)
+        val favDriverId = repository.favouriteDriverId()
+        val favConstructorId = repository.favouriteConstructorId()
+        val favDriver = allDrivers.firstOrNull { it.driver.driverId == favDriverId }
+        val favConstructor =
+            allConstructors.firstOrNull { it.constructor.constructorId == favConstructorId }
         val hasCache = lastUpdated != null || races.isNotEmpty() ||
-            drivers.isNotEmpty() || constructors.isNotEmpty()
+            allDrivers.isNotEmpty() || allConstructors.isNotEmpty()
 
         provideContent {
             Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
@@ -51,6 +59,16 @@ class F1Widget : GlanceAppWidget() {
 
                 if (lastUpdated != null) {
                     Text(formatUpdatedTime(lastUpdated))
+                }
+
+                if (favDriver != null) {
+                    Text("Favourite driver")
+                    Text(driverWithGap(favDriver, allDrivers.firstOrNull()?.points))
+                }
+
+                if (favConstructor != null) {
+                    Text("Favourite team")
+                    Text(constructorWithGap(favConstructor, allConstructors.firstOrNull()?.points))
                 }
 
                 if (drivers.isNotEmpty()) {
@@ -84,3 +102,25 @@ private fun constructorRow(standing: ConstructorStanding): String {
     val position = standing.position ?: standing.positionText
     return "$position. ${standing.constructor.name} — ${standing.points} pts"
 }
+
+private fun driverWithGap(standing: DriverStanding, leaderPoints: String?): String {
+    val base = driverRow(standing)
+    val suffix = gapSuffix(leaderPoints, standing.points)
+    return if (suffix != null) "$base ($suffix)" else base
+}
+
+private fun constructorWithGap(standing: ConstructorStanding, leaderPoints: String?): String {
+    val base = constructorRow(standing)
+    val suffix = gapSuffix(leaderPoints, standing.points)
+    return if (suffix != null) "$base ($suffix)" else base
+}
+
+private fun gapSuffix(leaderPoints: String?, points: String): String? {
+    val leader = leaderPoints?.toDoubleOrNull() ?: return null
+    val own = points.toDoubleOrNull() ?: return null
+    val gap = leader - own
+    return if (gap <= 0.0) "leader" else "gap ${formatGap(gap)}"
+}
+
+private fun formatGap(gap: Double): String =
+    BigDecimal.valueOf(gap).stripTrailingZeros().toPlainString()

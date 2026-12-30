@@ -21,6 +21,8 @@ private object CacheKeys {
     val results = stringPreferencesKey("results")
     val qualifying = stringPreferencesKey("qualifying")
     val updatedAt = longPreferencesKey("updated_at")
+    val favouriteDriver = stringPreferencesKey("favourite_driver")
+    val favouriteConstructor = stringPreferencesKey("favourite_constructor")
 }
 
 class Repository(
@@ -72,6 +74,22 @@ class Repository(
 
     suspend fun lastUpdated(): Instant? =
         prefs()[CacheKeys.updatedAt]?.let { Instant.ofEpochMilli(it) }
+
+    suspend fun favouriteDriverId(): String? = prefs()[CacheKeys.favouriteDriver]
+
+    suspend fun favouriteConstructorId(): String? = prefs()[CacheKeys.favouriteConstructor]
+
+    suspend fun setFavouriteDriver(driverId: String?) =
+        setFavourite(CacheKeys.favouriteDriver, driverId)
+
+    suspend fun setFavouriteConstructor(constructorId: String?) =
+        setFavourite(CacheKeys.favouriteConstructor, constructorId)
+
+    private suspend fun setFavourite(key: Preferences.Key<String>, value: String?) {
+        appContext.cacheDataStore.edit { prefs ->
+            if (value == null) prefs.remove(key) else prefs[key] = value
+        }
+    }
 
     private suspend fun prefs(): Preferences = appContext.cacheDataStore.data.first()
 

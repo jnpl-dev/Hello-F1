@@ -62,3 +62,10 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Updated widget/F1Widget.kt: cached data with no next session shows "Off-season"; empty cache shows "No data yet" + "Open app and tap Refresh now"; shows "Updated d MMM, HH:mm" from cache timestamp.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed. On vivo V2301A screenshot confirmed "Off-season" and "Updated 30 Dec, 14:21". Airplane mode + Refresh now showed "Refresh failed — showing cached data" without crash and kept cache/widget.
 - Open issues: none (first-run state covered by code path/empty model tests, not visually tested on device).
+
+## 2026-12-30 - Favourites
+- Added favourite driver and constructor IDs to Repository DataStore (`favourite_driver`, `favourite_constructor`) with read/set methods.
+- Updated mainActivity with "Favourite driver" and "Favourite team" spinners populated from cached standings plus "None"; selection persists and updates the widget.
+- Updated widget/F1Widget.kt to show favourite driver/team with position, points, and gap to leader when set.
+- Verification: build/tests passed (11 tests); installed on vivo V2301A. Selected favourites persisted as `hamilton` / `ferrari`, survived force-stop/relaunch with spinners showing Lewis Hamilton/Ferrari, and widget displayed "5. Lewis Hamilton — 283 pts (gap 159)" and "2. Ferrari — 545 pts (gap 191)".
+- Open issue: none.
