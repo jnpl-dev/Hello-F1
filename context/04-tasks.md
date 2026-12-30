@@ -28,8 +28,8 @@
 
 ## Phase 4: extras
 - [x] Favourites
-- [ ] Podium
-- [ ] Qualifying grid
+- [x] Podium
+- [x] Qualifying grid
 - [ ] Weather
 
 ## Phase 5: design (after Phase 2 works)

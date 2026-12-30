@@ -74,3 +74,9 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Added Repository.lastRace() and updated widget/F1Widget.kt to show "Podium — {raceName}" with the top 3 results (position, driver, constructor), sorted by position; hidden when no results are cached.
 - Verification: build/tests passed (11 tests); installed on vivo V2301A, refreshed, screenshot confirmed "Podium — Abu Dhabi Grand Prix": 1. Max Verstappen — Red Bull, 2. Oscar Piastri — McLaren, 3. Andrea Kimi Antonelli — Mercedes.
 - Open issue: default 4x2 widget height clips content further down; resize for full details.
+
+## 2026-12-30 - Qualifying grid
+- Added Repository.nextQualifyingRace() and updated widget/F1Widget.kt to show "Qualifying — {raceName}" with top 10 by position (position, driver, constructor) above the podium; hidden when no qualifying results are cached.
+- Also marked the Podium task as done in 04-tasks.md (tick was missed in the previous commit).
+- Verification: build/tests passed (11 tests, including 2026 qualifying fixture parsing); installed on vivo V2301A and refreshed successfully. Live `current/next/qualifying.json` returns season 2027 with no Races during the off-season, so the grid section is correctly hidden on device; per-race grid display not visually verified until next season's qualifying is published.
+- Open issue: none.

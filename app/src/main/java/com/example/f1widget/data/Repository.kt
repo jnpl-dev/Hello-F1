@@ -70,9 +70,11 @@ class Repository(
 
     suspend fun lastResults(): List<RaceResult> = lastRace()?.results.orEmpty()
 
-    suspend fun nextQualifying(): List<QualifyingResult> =
+    suspend fun nextQualifyingRace(): Race? =
         decode(prefs()[CacheKeys.qualifying])?.mrData?.raceTable?.races?.firstOrNull()
-            ?.qualifyingResults.orEmpty()
+
+    suspend fun nextQualifying(): List<QualifyingResult> =
+        nextQualifyingRace()?.qualifyingResults.orEmpty()
 
     suspend fun lastUpdated(): Instant? =
         prefs()[CacheKeys.updatedAt]?.let { Instant.ofEpochMilli(it) }

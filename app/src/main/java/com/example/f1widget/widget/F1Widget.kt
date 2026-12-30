@@ -12,6 +12,7 @@ import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
+import com.example.f1widget.data.QualifyingResult
 import com.example.f1widget.data.RaceResult
 import com.example.f1widget.data.Repository
 import com.example.f1widget.domain.formatTimeRemaining
@@ -35,6 +36,10 @@ class F1Widget : GlanceAppWidget() {
         val podium = lastRace?.results.orEmpty()
             .sortedBy { it.position.toIntOrNull() ?: Int.MAX_VALUE }
             .take(3)
+        val qualifyingRace = repository.nextQualifyingRace()
+        val qualifyingGrid = qualifyingRace?.qualifyingResults.orEmpty()
+            .sortedBy { it.position.toIntOrNull() ?: Int.MAX_VALUE }
+            .take(10)
         val drivers = allDrivers.take(5)
         val constructors = allConstructors.take(5)
         val favDriverId = repository.favouriteDriverId()
@@ -64,6 +69,11 @@ class F1Widget : GlanceAppWidget() {
 
                 if (lastUpdated != null) {
                     Text(formatUpdatedTime(lastUpdated))
+                }
+
+                if (qualifyingGrid.isNotEmpty()) {
+                    Text("Qualifying — ${qualifyingRace?.raceName}")
+                    qualifyingGrid.forEach { Text(qualifyingRow(it)) }
                 }
 
                 if (podium.isNotEmpty()) {
@@ -112,6 +122,9 @@ private fun constructorRow(standing: ConstructorStanding): String {
     val position = standing.position ?: standing.positionText
     return "$position. ${standing.constructor.name} — ${standing.points} pts"
 }
+
+private fun qualifyingRow(result: QualifyingResult): String =
+    "${result.position}. ${result.driver.givenName} ${result.driver.familyName} — ${result.constructor.name}"
 
 private fun podiumRow(result: RaceResult): String =
     "${result.position}. ${result.driver.givenName} ${result.driver.familyName} — ${result.constructor.name}"
