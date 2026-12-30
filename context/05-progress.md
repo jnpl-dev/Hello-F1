@@ -28,3 +28,8 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Restored documented current standings/results paths in context/docs/jolpica-api.md.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed.
 - Open issues: none.
+
+## 2026-12-30 - Static Hello F1 Glance widget
+- Added widget/F1Widget.kt, widget/F1WidgetReceiver.kt, res/xml/f1_widget_info.xml, manifest receiver.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed; installed on vivo V2301A; dumpsys appwidget shows F1WidgetReceiver provider registered.
+- Open issue: task left unticked pending manual add to home screen and visual confirmation of "Hello F1".
