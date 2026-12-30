@@ -17,7 +17,7 @@
 ## Phase 2: Android widget
 - [x] Static "Hello" Glance widget appears on the home screen
 - [x] Next session from cache
-- [ ] RefreshWorker and "Refresh now" button
+- [x] RefreshWorker and "Refresh now" button
 - [ ] Driver and team top 5
 - [ ] Off-season, offline and first-run states
 

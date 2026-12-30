@@ -46,3 +46,9 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Shows "No session cached" when cache is empty.
 - Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed.
 - Open issues: on-device data display not yet verified because cache is empty until RefreshWorker/Refresh now (next task) populates it.
+
+## 2026-12-30 - RefreshWorker and Refresh now button
+- Added work/RefreshWorker.kt (Repository.refresh + F1Widget.updateAll; retry on IOException).
+- Updated MainActivity with periodic unique work "f1-refresh" every 3h with network constraint, and "Refresh now" button using Repository.refresh + updateAll with status text.
+- Verification: `./gradlew.bat assembleDebug testDebugUnitTest` BUILD SUCCESSFUL, 11 tests passed; installed on vivo V2301A, tapped Refresh now via adb, status "Updated", DataStore f1_cache populated, WorkManager periodic job scheduled.
+- Open issue: live current/next.json returned season 2027 with empty Races (off-season as of 2026-12-30), so widget shows "No session cached" until the off-season state task. On-device next-session display during a season not yet verified; covered by Schedule unit tests with 2026 fixture.
