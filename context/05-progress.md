@@ -69,3 +69,8 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Updated widget/F1Widget.kt to show favourite driver/team with position, points, and gap to leader when set.
 - Verification: build/tests passed (11 tests); installed on vivo V2301A. Selected favourites persisted as `hamilton` / `ferrari`, survived force-stop/relaunch with spinners showing Lewis Hamilton/Ferrari, and widget displayed "5. Lewis Hamilton — 283 pts (gap 159)" and "2. Ferrari — 545 pts (gap 191)".
 - Open issue: none.
+
+## 2026-12-30 - Last race podium
+- Added Repository.lastRace() and updated widget/F1Widget.kt to show "Podium — {raceName}" with the top 3 results (position, driver, constructor), sorted by position; hidden when no results are cached.
+- Verification: build/tests passed (11 tests); installed on vivo V2301A, refreshed, screenshot confirmed "Podium — Abu Dhabi Grand Prix": 1. Max Verstappen — Red Bull, 2. Oscar Piastri — McLaren, 3. Andrea Kimi Antonelli — Mercedes.
+- Open issue: default 4x2 widget height clips content further down; resize for full details.

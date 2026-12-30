@@ -12,6 +12,7 @@ import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
+import com.example.f1widget.data.RaceResult
 import com.example.f1widget.data.Repository
 import com.example.f1widget.domain.formatTimeRemaining
 import com.example.f1widget.domain.nextSession
@@ -30,6 +31,10 @@ class F1Widget : GlanceAppWidget() {
         val session = nextSession(races, now)
         val allDrivers = repository.driverStandings()
         val allConstructors = repository.constructorStandings()
+        val lastRace = repository.lastRace()
+        val podium = lastRace?.results.orEmpty()
+            .sortedBy { it.position.toIntOrNull() ?: Int.MAX_VALUE }
+            .take(3)
         val drivers = allDrivers.take(5)
         val constructors = allConstructors.take(5)
         val favDriverId = repository.favouriteDriverId()
@@ -59,6 +64,11 @@ class F1Widget : GlanceAppWidget() {
 
                 if (lastUpdated != null) {
                     Text(formatUpdatedTime(lastUpdated))
+                }
+
+                if (podium.isNotEmpty()) {
+                    Text("Podium — ${lastRace?.raceName}")
+                    podium.forEach { Text(podiumRow(it)) }
                 }
 
                 if (favDriver != null) {
@@ -102,6 +112,9 @@ private fun constructorRow(standing: ConstructorStanding): String {
     val position = standing.position ?: standing.positionText
     return "$position. ${standing.constructor.name} — ${standing.points} pts"
 }
+
+private fun podiumRow(result: RaceResult): String =
+    "${result.position}. ${result.driver.givenName} ${result.driver.familyName} — ${result.constructor.name}"
 
 private fun driverWithGap(standing: DriverStanding, leaderPoints: String?): String {
     val base = driverRow(standing)

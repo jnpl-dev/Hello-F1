@@ -65,8 +65,10 @@ class Repository(
         decode(prefs()[CacheKeys.constructorStandings])?.mrData?.standingsTable?.standingsLists?.firstOrNull()
             ?.constructorStandings.orEmpty()
 
-    suspend fun lastResults(): List<RaceResult> =
-        decode(prefs()[CacheKeys.results])?.mrData?.raceTable?.races?.firstOrNull()?.results.orEmpty()
+    suspend fun lastRace(): Race? =
+        decode(prefs()[CacheKeys.results])?.mrData?.raceTable?.races?.firstOrNull()
+
+    suspend fun lastResults(): List<RaceResult> = lastRace()?.results.orEmpty()
 
     suspend fun nextQualifying(): List<QualifyingResult> =
         decode(prefs()[CacheKeys.qualifying])?.mrData?.raceTable?.races?.firstOrNull()
