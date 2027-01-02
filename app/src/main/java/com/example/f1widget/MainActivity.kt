@@ -1,161 +1,227 @@
 package com.example.f1widget
 
-import android.app.Activity
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.Spinner
-import android.widget.TextView
-import com.example.f1widget.data.ConstructorStanding
-import com.example.f1widget.data.DriverStanding
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import com.example.f1widget.data.Repository
+import com.example.f1widget.ui.Accent
+import com.example.f1widget.ui.Background
+import com.example.f1widget.ui.CalendarScreen
+import com.example.f1widget.ui.FavouritesScreen
+import com.example.f1widget.ui.HomeScreen
+import com.example.f1widget.ui.Label
+import com.example.f1widget.ui.Muted
+import com.example.f1widget.ui.StandingsScreen
+import com.example.f1widget.ui.Surface
+import com.example.f1widget.ui.WidgetKind
+import com.example.f1widget.ui.WidgetsScreen
+import com.example.f1widget.widget.teamPalette
 import com.example.f1widget.widget.updateAllWidgets
 import com.example.f1widget.work.ensurePeriodicRefresh
+import com.example.f1widget.work.ensureRefreshScheduled
 import java.io.IOException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import java.time.Instant
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class MainActivity : Activity() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+/** Bottom bar entries; team standings shares the Standings entry. */
+private val NavItems = listOf(
+    Triple(AppTab.HOME, "Home", "M3 11l9-8 9 8M5 10v11h14V10"),
+    Triple(AppTab.STANDINGS, "Standings", "M4 20V10M12 20V4M20 20v-7"),
+    Triple(AppTab.CALENDAR, "Calendar", "M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"),
+    Triple(AppTab.FAVOURITES, "Favourites", "M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3-5.5-3-5.5 3 1-6.3L3 9.7l6.2-.9z"),
+    Triple(AppTab.WIDGETS, "Widgets", "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z")
+)
+
+class MainActivity : ComponentActivity() {
     private lateinit var repository: Repository
-    private lateinit var refreshButton: Button
-    private lateinit var statusText: TextView
-    private lateinit var driverSpinner: Spinner
-    private lateinit var teamSpinner: Spinner
-    private var driverOptions: List<DriverStanding> = emptyList()
-    private var teamOptions: List<ConstructorStanding> = emptyList()
-    private var refreshing = false
+    private var tab by mutableStateOf(AppTab.HOME)
+    private var status by mutableStateOf<String?>(null)
+    private var widgetNote by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val dark = SystemBarStyle.dark(Background.toArgb())
+        enableEdgeToEdge(dark, dark)
         repository = Repository(applicationContext)
-        schedulePeriodicRefresh()
-
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(48, 48, 48, 48)
-        }
-        val title = TextView(this).apply { text = getString(R.string.app_name) }
-        refreshButton = Button(this).apply {
-            text = "Refresh now"
-            setOnClickListener { refreshNow() }
-        }
-        statusText = TextView(this).apply { text = "" }
-        val driverLabel = TextView(this).apply { text = "Favourite driver" }
-        driverSpinner = Spinner(this)
-        val teamLabel = TextView(this).apply { text = "Favourite team" }
-        teamSpinner = Spinner(this)
-        layout.addView(title)
-        layout.addView(refreshButton)
-        layout.addView(statusText)
-        layout.addView(driverLabel)
-        layout.addView(driverSpinner)
-        layout.addView(teamLabel)
-        layout.addView(teamSpinner)
-        layout.addView(TextView(this).apply { text = "Weather data by Open-Meteo.com" })
-        setContentView(layout)
-
-        loadFavouritesAndStandings()
-    }
-
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
-    }
-
-    private fun schedulePeriodicRefresh() {
+        tab = savedInstanceState?.getString(STATE_TAB)?.let(::appTab) ?: appTab(intent.data?.lastPathSegment)
         ensurePeriodicRefresh(applicationContext)
-    }
-
-    private fun refreshNow() {
-        if (refreshing) return
-        refreshing = true
-        refreshButton.isEnabled = false
-        statusText.text = "Refreshing…"
-        scope.launch {
-            try {
-                repository.refresh()
-                updateAllWidgets(applicationContext)
-                statusText.text = "Updated"
-                loadFavouritesAndStandings()
-            } catch (e: IOException) {
-                repository.markRefreshFailed(network = true)
-                updateAllWidgets(applicationContext)
-                statusText.text = "Refresh failed — showing cached data"
-            } catch (e: Exception) {
-                repository.markRefreshFailed()
-                updateAllWidgets(applicationContext)
-                statusText.text = "Refresh failed — showing cached data"
-            } finally {
-                refreshing = false
-                refreshButton.isEnabled = true
+        lifecycleScope.launch {
+            if (!repository.snapshots.first().hasCache) ensureRefreshScheduled(applicationContext)
+        }
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Background, surface = Surface)) {
+                App()
             }
         }
     }
 
-    private fun loadFavouritesAndStandings() {
-        scope.launch {
-            val drivers = repository.driverStandings()
-            val teams = repository.constructorStandings()
-            val favDriverId = repository.favouriteDriverId()
-            val favTeamId = repository.favouriteConstructorId()
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_TAB, tab.name)
+        super.onSaveInstanceState(outState)
+    }
 
-            driverOptions = drivers
-            teamOptions = teams
-
-            val driverNames = listOf("None") +
-                drivers.map { "${it.driver.givenName} ${it.driver.familyName}" }
-            val teamNames = listOf("None") + teams.map { it.constructor.name }
-
-            driverSpinner.onItemSelectedListener = null
-            teamSpinner.onItemSelectedListener = null
-
-            driverSpinner.adapter = ArrayAdapter(
-                this@MainActivity,
-                android.R.layout.simple_spinner_item,
-                driverNames
-            ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            val driverIndex = drivers.indexOfFirst { it.driver.driverId == favDriverId }
-            driverSpinner.setSelection(if (driverIndex >= 0) driverIndex + 1 else 0, false)
-
-            teamSpinner.adapter = ArrayAdapter(
-                this@MainActivity,
-                android.R.layout.simple_spinner_item,
-                teamNames
-            ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-            val teamIndex = teams.indexOfFirst { it.constructor.constructorId == favTeamId }
-            teamSpinner.setSelection(if (teamIndex >= 0) teamIndex + 1 else 0, false)
-
-            driverSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    val selected = if (position == 0) null else driverOptions.getOrNull(position - 1)?.driver?.driverId
-                    saveFavourite { repository.setFavouriteDriver(selected) }
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+    @Composable
+    private fun App() {
+        val snapshot by repository.snapshots.collectAsState(null)
+        val now by produceState(Instant.now()) {
+            while (true) {
+                delay(30_000)
+                value = Instant.now()
             }
-
-            teamSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    val selected = if (position == 0) null else teamOptions.getOrNull(position - 1)?.constructor?.constructorId
-                    saveFavourite { repository.setFavouriteConstructor(selected) }
+        }
+        BackHandler(tab != AppTab.HOME) { tab = AppTab.HOME }
+        LaunchedEffect(tab) { widgetNote = null }
+        Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
+            val data = snapshot
+            val accent = data?.favouriteConstructorId?.takeIf { data.teamAccent }
+                ?.let { Color(teamPalette(it).primary) } ?: Accent
+            Box(Modifier.weight(1f)) {
+                if (data != null) {
+                    when (tab) {
+                        AppTab.HOME -> HomeScreen(data, accent, now, status, ::refresh)
+                        AppTab.STANDINGS, AppTab.TEAM_STANDINGS ->
+                            StandingsScreen(data, accent, now, tab == AppTab.TEAM_STANDINGS) {
+                                tab = if (it) AppTab.TEAM_STANDINGS else AppTab.STANDINGS
+                            }
+                        AppTab.CALENDAR -> CalendarScreen(data, accent)
+                        AppTab.FAVOURITES -> FavouritesScreen(
+                            data, accent,
+                            onDriver = { save { repository.setFavouriteDriver(it) } },
+                            onTeam = { save { repository.setFavouriteConstructor(it) } },
+                            onTeamAccent = { save { repository.setTeamAccent(it) } },
+                            on24Hour = { save { repository.setUse24Hour(it) } }
+                        )
+                        AppTab.WIDGETS -> WidgetsScreen(data, accent, widgetNote, ::addWidget)
+                    }
                 }
+            }
+            NavBar(accent)
+        }
+    }
 
-                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+    @Composable
+    private fun NavBar(accent: Color) {
+        Row(Modifier.padding(8.dp).clip(RoundedCornerShape(24.dp)).background(Surface).padding(6.dp)) {
+            NavItems.forEach { (item, title, path) ->
+                val active = tab == item || (item == AppTab.STANDINGS && tab == AppTab.TEAM_STANDINGS)
+                val color = if (active) accent else Muted
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                        .background(if (active) accent.copy(alpha = 0.18f) else Color.Transparent)
+                        .clickable { tab = item }.padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    val shape = PathParser().parsePathString(path).toPath()
+                    Canvas(Modifier.size(22.dp)) {
+                        // Icon paths are drawn on a 24 unit grid.
+                        scale(size.width / 24f, pivot = androidx.compose.ui.geometry.Offset.Zero) {
+                            drawPath(shape, color, style = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        }
+                    }
+                    Label(title, 9, color, maxLines = 1)
+                }
             }
         }
     }
 
-    private fun saveFavourite(action: suspend () -> Unit) {
-        scope.launch {
+    private fun save(action: suspend () -> Unit) {
+        lifecycleScope.launch {
             action()
             updateAllWidgets(applicationContext)
         }
     }
+
+    private fun refresh() {
+        if (status == REFRESHING) return
+        status = REFRESHING
+        lifecycleScope.launch {
+            status = try {
+                repository.refresh()
+                "Updated"
+            } catch (e: IOException) {
+                repository.markRefreshFailed(network = true)
+                "Retry"
+            } catch (e: Exception) {
+                repository.markRefreshFailed()
+                "Retry"
+            }
+            updateAllWidgets(applicationContext)
+        }
+    }
+
+    private fun addWidget(kind: WidgetKind) {
+        if (kind.configurable) {
+            startActivity(
+                Intent(this, WidgetConfigActivity::class.java)
+                    .putExtra(WidgetConfigActivity.EXTRA_KIND, kind.name)
+            )
+        } else if (!pinWidget(this, kind, null)) {
+            widgetNote = "This launcher can't add it from the app. Long-press your home screen, choose Widgets, then P1."
+        }
+    }
+
+    private companion object {
+        const val STATE_TAB = "tab"
+        const val REFRESHING = "Refreshing…"
+    }
+}
+
+/** Asks the launcher to pin [kind]; false when it cannot. [choice] is applied once it is placed. */
+fun pinWidget(context: android.content.Context, kind: WidgetKind, choice: String?): Boolean {
+    val manager = AppWidgetManager.getInstance(context)
+    if (!manager.isRequestPinAppWidgetSupported) return false
+    val callback = choice?.let {
+        PendingIntent.getBroadcast(
+            context,
+            kind.ordinal,
+            Intent(context, PinnedWidgetReceiver::class.java)
+                .putExtra(WidgetConfigActivity.EXTRA_KIND, kind.name)
+                .putExtra(PinnedWidgetReceiver.EXTRA_CHOICE, it),
+            // Mutable so the launcher can fill in the new widget id.
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                (if (android.os.Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+        )
+    }
+    return manager.requestPinAppWidget(ComponentName(context, kind.receiver), null, callback)
 }

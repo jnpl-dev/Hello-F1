@@ -18,6 +18,19 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:label="Set up widget"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".PinnedWidgetReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".widget.RaceCountdownReceiver"
             android:exported="true"
