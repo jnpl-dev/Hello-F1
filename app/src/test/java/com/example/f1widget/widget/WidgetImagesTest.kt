@@ -18,13 +18,13 @@ class WidgetImagesTest {
     }
 
     @Test
-    fun mapsConstructorAliasesToLogoAndCarAssets() {
+    fun mapsConstructorAliasesToWatermarkAndCarAssets() {
         assertEquals("redbullracing", teamAssetKey("red_bull"))
         assertEquals("racingbulls", teamAssetKey("rb"))
         assertEquals("astonmartin", teamAssetKey("aston_martin"))
-        assertNotNull(teamLogoRes("red_bull"))
+        assertNotNull(teamWatermarkRes("red_bull"))
         assertNotNull(teamCarRes("rb"))
-        assertNull(teamLogoRes("unknown"))
+        assertNull(teamWatermarkRes("unknown"))
         assertNull(teamCarRes(null))
     }
 }

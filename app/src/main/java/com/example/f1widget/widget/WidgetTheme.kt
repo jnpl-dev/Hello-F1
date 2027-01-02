@@ -113,10 +113,10 @@ private fun typeface(context: Context, bold: Boolean, italic: Boolean, wide: Boo
     val key = (if (wide) 8 else 0) + (if (bold) 4 else 0) + (if (italic) 2 else 0)
     val face = typefaceCache.getOrPut(key) {
         when {
-            wide -> context.resources.getFont(R.font.f1_display_wide)
-            bold -> context.resources.getFont(R.font.f1_display_bold)
-            italic -> context.resources.getFont(R.font.f1_display_italic)
-            else -> context.resources.getFont(R.font.f1_display_regular)
+            wide -> context.resources.getFont(R.font.display_wide)
+            bold -> context.resources.getFont(R.font.display_bold)
+            italic -> context.resources.getFont(R.font.display_italic)
+            else -> context.resources.getFont(R.font.display_regular)
         }
     }
     val skew = if (italic && (bold || wide)) -0.18f else 0f

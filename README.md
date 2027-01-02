@@ -22,13 +22,15 @@ Kotlin, Jetpack Compose (app), Jetpack Glance (widgets) and WorkManager. Android
 
 ## Building
 
-The font and the driver, car and team artwork are **not included in this repository**, so a fresh clone does not compile until you add your own files. See [context/README.md](context/README.md) for the names it expects.
+There are two editions. The **public** one builds from this repository:
 
 ```
-./gradlew assembleRelease
+./gradlew assemblePublicDebug
 ```
 
-The release build is signed with the debug key, for personal installation only.
+To sign a release, add a `keystore.properties` file (ignored by git) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`, then run `./gradlew assemblePublicRelease`.
+
+The **personal** edition uses fonts and artwork that are not included here, so it does not build from a fresh clone.
 
 ## Data and credits
 

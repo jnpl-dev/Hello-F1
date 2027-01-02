@@ -9,8 +9,12 @@
 .externalNativeBuild
 .cxx
 
-# Official fonts and supplied artwork: local only, never push
-/app/src/main/res/font/f1_*
+# Official fonts and supplied artwork (personal edition): local only, never push
+/app/src/personal/
 /app/src/main/res/assets/
-/app/src/main/res/drawable-nodpi/
 /design/inspos/
+
+# Release signing key
+/keystore.properties
+*.jks
+*.keystore

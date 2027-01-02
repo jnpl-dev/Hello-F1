@@ -42,10 +42,10 @@ val Muted = Color(0xFFA0A0AD)
 val Accent = Color(0xFFFF3B30)
 
 private val Body = FontFamily(
-    Font(R.font.f1_display_regular, FontWeight.Normal),
-    Font(R.font.f1_display_bold, FontWeight.Bold)
+    Font(R.font.display_regular, FontWeight.Normal),
+    Font(R.font.display_bold, FontWeight.Bold)
 )
-val Wide = FontFamily(Font(R.font.f1_display_wide, FontWeight.Bold))
+val Wide = FontFamily(Font(R.font.display_wide, FontWeight.Bold))
 
 /** Body text, or an italic bold heading when [heading] is set. */
 @Composable

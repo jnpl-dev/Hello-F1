@@ -73,22 +73,6 @@ fun helmetRes(driverId: String?): Int? = when (driverAssetKey(driverId)) {
 }
 
 @DrawableRes
-fun teamLogoRes(constructorId: String?): Int? = when (teamAssetKey(constructorId)) {
-    "alpine" -> R.drawable.team_logo_alpine
-    "astonmartin" -> R.drawable.team_logo_astonmartin
-    "audi" -> R.drawable.team_logo_audi
-    "cadillac" -> R.drawable.team_logo_cadillac
-    "ferrari" -> R.drawable.team_logo_ferrari
-    "haas" -> R.drawable.team_logo_haas
-    "mclaren" -> R.drawable.team_logo_mclaren
-    "mercedes" -> R.drawable.team_logo_mercedes
-    "racingbulls" -> R.drawable.team_logo_racingbulls
-    "redbullracing" -> R.drawable.team_logo_redbullracing
-    "williams" -> R.drawable.team_logo_williams
-    else -> null
-}
-
-@DrawableRes
 fun teamWatermarkRes(constructorId: String?): Int? = when (teamAssetKey(constructorId)) {
     "alpine" -> R.drawable.team_watermark_alpine
     "astonmartin" -> R.drawable.team_watermark_astonmartin

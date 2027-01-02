@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- shortcut: teammates share a team helmet; edit when a driver changes team. -->
+<resources>
+    <item name="helmet_albon" type="drawable">@drawable/helmet_team_williams</item>
+    <item name="helmet_alonso" type="drawable">@drawable/helmet_team_astonmartin</item>
+    <item name="helmet_antonelli" type="drawable">@drawable/helmet_team_mercedes</item>
+    <item name="helmet_bearman" type="drawable">@drawable/helmet_team_haas</item>
+    <item name="helmet_bortoleto" type="drawable">@drawable/helmet_team_audi</item>
+    <item name="helmet_bottas" type="drawable">@drawable/helmet_team_cadillac</item>
+    <item name="helmet_colapinto" type="drawable">@drawable/helmet_team_alpine</item>
+    <item name="helmet_gasly" type="drawable">@drawable/helmet_team_alpine</item>
+    <item name="helmet_hadjar" type="drawable">@drawable/helmet_team_redbullracing</item>
+    <item name="helmet_hamilton" type="drawable">@drawable/helmet_team_ferrari</item>
+    <item name="helmet_hulkenberg" type="drawable">@drawable/helmet_team_audi</item>
+    <item name="helmet_lawson" type="drawable">@drawable/helmet_team_racingbulls</item>
+    <item name="helmet_leclerc" type="drawable">@drawable/helmet_team_ferrari</item>
+    <item name="helmet_norris" type="drawable">@drawable/helmet_team_mclaren</item>
+    <item name="helmet_ocon" type="drawable">@drawable/helmet_team_haas</item>
+    <item name="helmet_perez" type="drawable">@drawable/helmet_team_cadillac</item>
+    <item name="helmet_piastri" type="drawable">@drawable/helmet_team_mclaren</item>
+    <item name="helmet_russell" type="drawable">@drawable/helmet_team_mercedes</item>
+    <item name="helmet_sainz" type="drawable">@drawable/helmet_team_williams</item>
+    <item name="helmet_stroll" type="drawable">@drawable/helmet_team_astonmartin</item>
+    <item name="helmet_verstappen" type="drawable">@drawable/helmet_team_redbullracing</item>
+</resources>

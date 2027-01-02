@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,20 +12,46 @@ android {
     buildFeatures { compose = true }
     compileSdk = 36
 
+    val keys = rootProject.file("keystore.properties")
+    if (keys.exists()) {
+        val props = Properties().apply { keys.inputStream().use(::load) }
+        signingConfigs.create("publicRelease") {
+            storeFile = file(props.getProperty("storeFile"))
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
+        }
+    }
+
     defaultConfig {
         applicationId = "com.example.f1widget"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+    }
+
+    // Same code; the editions differ only in fonts and artwork (src/personal, src/public).
+    flavorDimensions += "edition"
+    productFlavors {
+        // Local only: official artwork, debug-signed so it updates the installed app.
+        create("personal") {
+            dimension = "edition"
+            versionName = "1.1.0"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("public") {
+            dimension = "edition"
+            applicationId = "io.github.jnpldev.p1"
+            versionCode = 1
+            versionName = "1.0.0"
+            signingConfig = signingConfigs.findByName("publicRelease")
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Debug-signed so it installs over the debug build and keeps data and widgets.
-            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

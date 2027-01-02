@@ -24,3 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Race data: [Jolpica F1 API](https://github.com/jolpica/jolpica-f1). Weather data by [Open-Meteo.com](https://open-meteo.com).
+
+Public edition font: [Saira](https://github.com/Omnibus-Type/Saira), SIL Open Font License 1.1 (`licenses/Saira-OFL.txt`).
+
+Public edition cars and helmets: generated for this project with Subframe's image generator. Team names are drawn as plain text.
