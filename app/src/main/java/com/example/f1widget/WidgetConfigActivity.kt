@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -126,8 +127,8 @@ class WidgetConfigActivity : ComponentActivity() {
         val snapshot by Repository(applicationContext).snapshots.collectAsState(null)
         var driverChoice by rememberSaveable { mutableStateOf<String?>(null) }
         var teamChoice by rememberSaveable { mutableStateOf<String?>(null) }
-        val asksDriver = kind != WidgetKind.FAVOURITE_TEAM
-        val asksTeam = kind != WidgetKind.FAVOURITE_DRIVER
+        var teamsTab by rememberSaveable { mutableStateOf(false) }
+        val showTeams = kind == WidgetKind.FAVOURITE_TEAM || (kind == WidgetKind.MY_GRID && teamsTab)
         val choice = when (kind) {
             WidgetKind.MY_GRID -> myGridChoiceOf(driverChoice, teamChoice)
             WidgetKind.FAVOURITE_DRIVER -> driverChoice
@@ -144,16 +145,22 @@ class WidgetConfigActivity : ComponentActivity() {
             Label("Set up widget", 28, heading = true)
             Label("${stringResource(kind.title)}: $question should it show?", 13, Muted)
             Box(Modifier.padding(vertical = 10.dp)) { WidgetPreview(kind, snapshot, choice) }
+            if (kind == WidgetKind.MY_GRID) {
+                Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("Driver" to false, "Team" to true).forEach { (title, value) ->
+                        Pill(title, if (teamsTab == value) Accent else Surface, Modifier.weight(1f)) { teamsTab = value }
+                    }
+                }
+            }
             LazyColumn(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 8.dp)
             ) {
-                if (asksDriver) {
-                    options("Driver", drivers, snapshot?.favouriteDriverId, driverChoice) { driverChoice = it }
-                }
-                if (asksTeam) {
-                    options("Team", teams, snapshot?.favouriteConstructorId, teamChoice) { teamChoice = it }
+                if (showTeams) {
+                    options(teams, snapshot?.favouriteConstructorId, teamChoice) { teamChoice = it }
+                } else {
+                    options(drivers, snapshot?.favouriteDriverId, driverChoice) { driverChoice = it }
                 }
             }
             Pill("Add widget", modifier = Modifier.fillMaxWidth()) { onConfirm(choice) }
@@ -161,14 +168,12 @@ class WidgetConfigActivity : ComponentActivity() {
     }
 
     private fun LazyListScope.options(
-        heading: String,
         options: List<Pair<String, String>>,
         favourite: String?,
         selected: String?,
         onSelect: (String?) -> Unit
     ) {
         val followName = options.firstOrNull { it.first == favourite }?.second ?: "none chosen yet"
-        item { Label(heading, 18, heading = true) }
         item {
             Card(corner = 14.dp, selected = Accent.takeIf { selected == null }, onClick = { onSelect(null) }) {
                 Label("Follow my favourite", 15, heading = true)

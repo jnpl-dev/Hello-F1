@@ -469,7 +469,7 @@ fun WidgetsScreen(snapshot: WidgetSnapshot, accent: Color, onAdd: (WidgetKind) -
     item {
         Column {
             Label("Widgets", 28, heading = true)
-            Label("Or long-press your home screen, choose Widgets, then P1.", 12, Muted)
+            Label("Or long-press your home screen, choose Widgets and look for the Formula widgets.", 12, Muted)
         }
     }
     items(WidgetKind.entries) { kind ->

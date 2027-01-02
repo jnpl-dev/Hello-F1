@@ -21,7 +21,7 @@ fun PinHelpDialog(onDismiss: () -> Unit) {
             Label(
                 "Your phone may be blocking it. In App settings, open permissions and set " +
                     "\"Home screen shortcuts\" to Allow, then try again.\n\n" +
-                    "Or long-press your home screen, choose Widgets, then P1.",
+                    "Or long-press your home screen, choose Widgets and look for the Formula widgets.",
                 13, Muted
             )
         },
