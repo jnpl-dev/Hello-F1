@@ -23,7 +23,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Race data: [Jolpica F1 API](https://github.com/jolpica/jolpica-f1). Weather data by [Open-Meteo.com](https://open-meteo.com).
+Race data: [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), licensed CC BY-NC-SA 4.0. Weather data by [Open-Meteo.com](https://open-meteo.com).
 
 Public edition font: [Saira](https://github.com/Omnibus-Type/Saira), SIL Open Font License 1.1 (`licenses/Saira-OFL.txt`).
 
