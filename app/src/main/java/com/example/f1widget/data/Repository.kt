@@ -65,7 +65,7 @@ data class WidgetSnapshot(
 
     /** Whole season for the calendar screen. */
     val season: List<Race>
-        get() = seasonRaces.ifEmpty { bundledCalendar }
+        get() = calendarSeason(seasonRaces)
 
     val hasCache: Boolean
         get() = updatedAt != null || races.isNotEmpty() || driverStandings.isNotEmpty() ||
@@ -92,6 +92,10 @@ internal fun upcomingRaces(next: List<Race>, season: List<Race>, today: LocalDat
     val from = today.minusDays(1).toString()
     return (next + season.filter { it.date >= from }).distinctBy { it.season to it.round }
 }
+
+/** The cached season, unless it is older than the bundled calendar (last year's, kept over new year). */
+internal fun calendarSeason(cached: List<Race>): List<Race> =
+    if ((cached.firstOrNull()?.season ?: "") < bundledCalendar.first().season) bundledCalendar else cached
 
 internal fun hasStandings(response: F1Response): Boolean =
     response.mrData.standingsTable?.standingsLists.orEmpty()

@@ -45,15 +45,14 @@ fun scheduleFor(race: Race): List<ScheduledSession> {
 fun nextSession(races: List<Race>, now: Instant): ScheduledSession? {
     val sessions = races.flatMap(::scheduleFor)
 
+    // A running race wins over whatever comes after it.
     sessions
-        .filter { it.start.isAfter(now) }
-        .minByOrNull { it.start }
-        ?.let { return it }
-
-    return sessions
         .filter { it.type == SessionType.RACE }
         .filter { !it.start.isAfter(now) && now.isBefore(it.start.plus(RACE_WINDOW)) }
         .maxByOrNull { it.start }
+        ?.let { return it }
+
+    return sessions.filter { it.start.isAfter(now) }.minByOrNull { it.start }
 }
 
 fun timeRemaining(now: Instant, start: Instant): Duration? {
