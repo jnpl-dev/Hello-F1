@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">F1 Widget</string>
-    <string name="widget_race_countdown">F1 Race Countdown</string>
-    <string name="widget_race_weekend">F1 Race Weekend</string>
-    <string name="widget_drivers">F1 Drivers\' Standings</string>
-    <string name="widget_teams">F1 Teams\' Standings</string>
-    <string name="widget_leader">F1 Championship Leader</string>
-    <string name="widget_podium">F1 Last Podium</string>
-    <string name="widget_favourite_driver">F1 Favourite Driver</string>
-    <string name="widget_favourite_team">F1 Favourite Team</string>
-    <string name="widget_qualifying">F1 Starting Grid</string>
-    <string name="widget_weather">F1 Race Weather</string>
-    <string name="widget_my_grid">F1 My Grid</string>
+    <string name="app_name">Formula</string>
+    <string name="widget_race_countdown">Formula Race Countdown</string>
+    <string name="widget_race_weekend">Formula Race Weekend</string>
+    <string name="widget_drivers">Formula Drivers\' Standings</string>
+    <string name="widget_teams">Formula Teams\' Standings</string>
+    <string name="widget_leader">Formula Championship Leader</string>
+    <string name="widget_podium">Formula Last Podium</string>
+    <string name="widget_favourite_driver">Formula Favourite Driver</string>
+    <string name="widget_favourite_team">Formula Favourite Team</string>
+    <string name="widget_qualifying">Formula Starting Grid</string>
+    <string name="widget_weather">Formula Race Weather</string>
+    <string name="widget_my_grid">Formula My Grid</string>
 </resources>

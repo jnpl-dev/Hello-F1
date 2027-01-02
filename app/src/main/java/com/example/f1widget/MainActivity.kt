@@ -41,7 +41,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 48, 48, 48)
         }
-        val title = TextView(this).apply { text = "F1 Widget" }
+        val title = TextView(this).apply { text = getString(R.string.app_name) }
         refreshButton = Button(this).apply {
             text = "Refresh now"
             setOnClickListener { refreshNow() }

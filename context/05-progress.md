@@ -144,3 +144,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: Display fixes: watermarks moved behind imagery only, driver number no longer hidden, bigger podium helmets, '1 win', driver team = last constructor; verified on vivo (also: app refresh reports Updated off-season).
 
 - 2027-01-02: 2027 calendar: bundled weekend seed (resources/calendar_2027.json) used while the API has no races; widgets count down in days and say times are to be announced. Boundary updated. Verified on vivo.
+
+- 2027-01-02: Rename: widgets and app show 'Formula', launcher icon 'P1', teams 'RB'/'Haas'. Package, applicationId, User-Agent and URLs unchanged.

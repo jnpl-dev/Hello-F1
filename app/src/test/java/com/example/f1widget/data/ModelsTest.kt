@@ -110,7 +110,7 @@ class ModelsTest {
 
         val lawson = standings.first { it.driver.driverId == "lawson" }
         assertEquals(2, lawson.constructors.size)
-        assertEquals("RB F1 Team", lawson.constructors.first().name)
+        assertEquals("RB", lawson.constructors.first().name)
         assertEquals("Red Bull", lawson.constructors.last().name)
     }
 

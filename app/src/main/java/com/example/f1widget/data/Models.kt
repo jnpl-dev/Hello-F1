@@ -1,8 +1,13 @@
 package com.example.f1widget.data
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 @Serializable
 data class F1Response(
@@ -83,11 +88,18 @@ data class Driver(
     val nationality: String? = null
 )
 
+/** Jolpica appends "F1 Team" to some names; drop it for display. */
+object TeamNameSerializer : KSerializer<String> {
+    override val descriptor = PrimitiveSerialDescriptor("TeamName", PrimitiveKind.STRING)
+    override fun deserialize(decoder: Decoder): String = decoder.decodeString().removeSuffix(" F1 Team")
+    override fun serialize(encoder: Encoder, value: String) = encoder.encodeString(value)
+}
+
 @Serializable
 data class Constructor(
     val constructorId: String,
     val url: String? = null,
-    val name: String,
+    @Serializable(with = TeamNameSerializer::class) val name: String,
     val nationality: String? = null
 )
 

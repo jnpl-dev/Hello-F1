@@ -10,6 +10,7 @@
         android:theme="@style/Theme.F1Widget">
         <activity
             android:name=".MainActivity"
+            android:label="P1"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
