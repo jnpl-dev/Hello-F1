@@ -4,7 +4,9 @@
 
 An Android app and set of home screen widgets for following a Formula season: the next race, session times, standings and results.
 
-This is a personal, non-commercial project. It is unofficial and not affiliated with or endorsed by Formula 1, the FIA or any team.
+**[Website](https://jnpl-dev.github.io/P1/)** · **[Download the latest release](https://github.com/jnpl-dev/P1/releases/latest)**
+
+This is a personal, non-commercial project, built with AI assistance. It is unofficial and not affiliated with or endorsed by Formula 1, the FIA or any team.
 
 ## What it does
 
@@ -15,6 +17,18 @@ This is a personal, non-commercial project. It is unofficial and not affiliated 
 - **Widgets:** 11 of them, including race countdown, race weekend, standings, podium, weather and My Grid. Some let you choose which driver or team they show.
 
 Until session times are published, the app counts down in days to the race weekend. The 2027 dates are bundled with the app and replaced by API data once it is available.
+
+## Install
+
+1. Download the APK from the [latest release](https://github.com/jnpl-dev/P1/releases/latest) on your Android phone and open it.
+2. If asked, allow your browser to install apps.
+3. Open P1, then add widgets from the app or your home screen's widget list.
+
+P1 is not registered under Google's [developer verification](https://developer.android.com/developer-verification). Where that is enforced, Android only installs it through its advanced option for unverified apps.
+
+## Privacy
+
+No account, ads or tracking. Your choices stay on your phone. The app contacts Jolpica for race data and Open-Meteo for weather.
 
 ## Built with
 
@@ -34,4 +48,4 @@ The **personal** edition uses fonts and artwork that are not included here, so i
 
 ## Data and credits
 
-Race data comes from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) and weather from [Open-Meteo](https://open-meteo.com). Circuit outlines are from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT). See [CREDITS.md](CREDITS.md).
+Race data comes from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0) and weather from [Open-Meteo](https://open-meteo.com). Circuit outlines are from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT). The public edition uses the Saira font ([OFL](licenses/Saira-OFL.txt)) and generated car and helmet images. See [CREDITS.md](CREDITS.md).
