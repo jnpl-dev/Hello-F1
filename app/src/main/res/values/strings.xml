@@ -24,4 +24,6 @@
     <string name="widget_qualifying_description">Starting grid after qualifying.</string>
     <string name="widget_weather_description">Forecast for the race weekend.</string>
     <string name="widget_my_grid_description">Your favourite driver and team together.</string>
+    <string name="title_driver_standings">Formula 1 Driver Standings</string>
+    <string name="title_team_standings">Formula 1 Team Standings</string>
 </resources>

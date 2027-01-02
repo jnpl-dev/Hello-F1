@@ -69,7 +69,7 @@ fun helmetRes(driverId: String?): Int? = when (driverAssetKey(driverId)) {
     "sainz" -> R.drawable.helmet_sainz
     "stroll" -> R.drawable.helmet_stroll
     "verstappen" -> R.drawable.helmet_verstappen
-    else -> null
+    else -> extraHelmetRes(driverId)
 }
 
 @DrawableRes

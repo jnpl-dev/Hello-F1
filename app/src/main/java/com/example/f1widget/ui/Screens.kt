@@ -493,6 +493,14 @@ fun FavouritesScreen(
     item { Toggle("24 hour times", snapshot.use24Hour, accent, on24Hour) }
     item { Toggle("Remind me 1 hour before qualifying and race", snapshot.reminders, accent, onReminders) }
     item { Label("Weather data by Open-Meteo.com", 11, Muted) }
+    item {
+        Label(
+            "Unofficial fan app, not affiliated with Formula 1, the FIA or any team. " +
+                "No account, ads or tracking: your choices stay on this phone. " +
+                "The app contacts Jolpica for race data and Open-Meteo for weather.",
+            11, Muted
+        )
+    }
     }
 }
 

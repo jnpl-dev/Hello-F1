@@ -108,6 +108,10 @@ internal fun roundResultsOf(raw: String): List<RaceResult> =
     runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<F1Response>(raw) }.getOrNull()
         ?.mrData?.raceTable?.races?.firstOrNull()?.results.orEmpty()
 
+/** Only when the API answered with nothing and there is nothing cached to keep. */
+internal fun needsPreviousSeason(current: F1Response?, cached: String?): Boolean =
+    cached == null && current != null && !hasStandings(current)
+
 internal fun hasStandings(response: F1Response): Boolean =
     response.mrData.standingsTable?.standingsLists.orEmpty()
         .any { it.driverStandings.isNotEmpty() || it.constructorStandings.isNotEmpty() }
@@ -132,8 +136,18 @@ class Repository(
         }
         val races = source(api::fetchRaces)
         val season = source { api.fetchSeason(LocalDate.now().year) }
-        val driverStandings = source(api::fetchDriverStandings)
-        val constructorStandings = source(api::fetchConstructorStandings)
+        // Before round 1 there are no standings; a new install starts with last season's final ones.
+        val cached = prefs()
+        val previous = (LocalDate.now().year - 1).toString()
+        suspend fun standings(
+            key: Preferences.Key<String>,
+            fetch: suspend (String) -> String
+        ): Pair<String, F1Response>? {
+            val current = source { fetch("current") }
+            return if (needsPreviousSeason(current?.second, cached[key])) source { fetch(previous) } else current
+        }
+        val driverStandings = standings(CacheKeys.driverStandings) { api.fetchDriverStandings(it) }
+        val constructorStandings = standings(CacheKeys.constructorStandings) { api.fetchConstructorStandings(it) }
         val results = source(api::fetchLastResults)
         val qualifying = source(api::fetchNextQualifying)
         val weather = fetchWeatherFor(races?.first ?: prefs()[CacheKeys.races])

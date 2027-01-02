@@ -20,9 +20,10 @@ class JolpicaApi(
 
     suspend fun fetchRaces(): String = fetch("current/next.json")
 
-    suspend fun fetchDriverStandings(): String = fetch("current/driverstandings.json")
+    suspend fun fetchDriverStandings(season: String = "current"): String = fetch("$season/driverstandings.json")
 
-    suspend fun fetchConstructorStandings(): String = fetch("current/constructorstandings.json")
+    suspend fun fetchConstructorStandings(season: String = "current"): String =
+        fetch("$season/constructorstandings.json")
 
     suspend fun fetchLastResults(): String = fetch("current/last/results.json")
 

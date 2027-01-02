@@ -1,5 +1,7 @@
 package com.example.f1widget.widget
 
+import com.example.f1widget.R
+import androidx.glance.LocalContext
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -63,14 +65,14 @@ class DriversStandingsWidget : GlanceAppWidget() {
                     state.loading -> LoadingForShape(shape)
                     state.error -> ErrorForShape(shape, state.errorNoConnection)
                     rows.isEmpty() -> EmptyDataCard(
-                        label = "Formula 1 Driver Standings",
+                        label = LocalContext.current.getString(R.string.title_driver_standings),
                         title = "Standings unavailable",
                         message = "No drivers' championship standings in the latest data.",
                         state = state,
                         shape = shape
                     )
                     else -> StandingsCard(
-                        label = "Formula 1 Driver Standings",
+                        label = LocalContext.current.getString(R.string.title_driver_standings),
                         rows = rows,
                         isDrivers = true,
                         offSeason = offSeason,
@@ -110,14 +112,14 @@ class TeamsStandingsWidget : GlanceAppWidget() {
                     state.loading -> LoadingForShape(shape)
                     state.error -> ErrorForShape(shape, state.errorNoConnection)
                     rows.isEmpty() -> EmptyDataCard(
-                        label = "Formula 1 Team Standings",
+                        label = LocalContext.current.getString(R.string.title_team_standings),
                         title = "Standings unavailable",
                         message = "No constructors' championship standings in the latest data.",
                         state = state,
                         shape = shape
                     )
                     else -> StandingsCard(
-                        label = "Formula 1 Team Standings",
+                        label = LocalContext.current.getString(R.string.title_team_standings),
                         rows = rows,
                         isDrivers = false,
                         offSeason = offSeason,

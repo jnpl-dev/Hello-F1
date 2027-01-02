@@ -13,7 +13,7 @@ class WidgetImagesTest {
         assertEquals("verstappen", driverAssetKey("verstappen"))
         assertEquals("hamilton", driverAssetKey("hamilton"))
         assertNotNull(helmetRes("max_verstappen"))
-        assertNull(helmetRes("arvid_lindblad"))
+        assertNull(helmetRes("unknown"))
         assertNull(helmetRes(null))
     }
 
