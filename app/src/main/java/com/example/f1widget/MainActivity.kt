@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                             StandingsScreen(data, accent, now, shown == AppTab.TEAM_STANDINGS) {
                                 tab = if (it) AppTab.TEAM_STANDINGS else AppTab.STANDINGS
                             }
-                        AppTab.CALENDAR -> CalendarScreen(data, accent)
+                        AppTab.CALENDAR -> CalendarScreen(data, accent) { repository.roundResults(it.season, it.round) }
                         AppTab.FAVOURITES -> FavouritesScreen(
                             data, accent,
                             onDriver = { save { repository.setFavouriteDriver(it) } },

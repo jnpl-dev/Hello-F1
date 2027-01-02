@@ -11,11 +11,14 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.f1widget.domain.nextSession
 import com.example.f1widget.domain.scheduleFor
 import com.example.f1widget.domain.use24HourTime
+import java.io.File
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -100,6 +103,10 @@ internal fun upcomingRaces(next: List<Race>, season: List<Race>, today: LocalDat
 /** The cached season, unless it is older than the bundled calendar (last year's, kept over new year). */
 internal fun calendarSeason(cached: List<Race>): List<Race> =
     if ((cached.firstOrNull()?.season ?: "") < bundledCalendar.first().season) bundledCalendar else cached
+
+internal fun roundResultsOf(raw: String): List<RaceResult> =
+    runCatching { Json { ignoreUnknownKeys = true }.decodeFromString<F1Response>(raw) }.getOrNull()
+        ?.mrData?.raceTable?.races?.firstOrNull()?.results.orEmpty()
 
 internal fun hasStandings(response: F1Response): Boolean =
     response.mrData.standingsTable?.standingsLists.orEmpty()
@@ -236,6 +243,24 @@ class Repository(
         val longitude = race.circuit?.location?.longitude ?: return null
         val id = race.circuit.circuitId
         return runCatching { id to api.fetchWeather(latitude, longitude) }.getOrNull()
+    }
+
+    /**
+     * Results of a finished round; empty when not published. Throws when it cannot be fetched.
+     * shortcut: a cached round is never fetched again, so later penalties are missed.
+     */
+    suspend fun roundResults(season: String, round: String): List<RaceResult> = withContext(Dispatchers.IO) {
+        val file = File(appContext.filesDir, "results_${season}_$round.json")
+        if (file.exists()) {
+            val cached = roundResultsOf(file.readText())
+            if (cached.isNotEmpty()) return@withContext cached
+        }
+        val raw = try {
+            api.fetchResults(season, round)
+        } catch (e: HttpException) {
+            if (e.code == 404) return@withContext emptyList<RaceResult>() else throw e
+        }
+        roundResultsOf(raw).also { if (it.isNotEmpty()) file.writeText(raw) }
     }
 
     suspend fun setFavouriteDriver(driverId: String?) =

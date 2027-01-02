@@ -26,6 +26,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import com.example.f1widget.data.Race
+import com.example.f1widget.data.RaceResult
+import java.io.IOException
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -336,8 +341,9 @@ private fun StandingRow(
 }
 
 @Composable
-fun CalendarScreen(snapshot: WidgetSnapshot, accent: Color) {
+fun CalendarScreen(snapshot: WidgetSnapshot, accent: Color, results: suspend (Race) -> List<RaceResult>) {
     val today = LocalDate.now()
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
     val season = snapshot.season
     val next = season.firstOrNull { !raceDayDate(it).isBefore(today) }
     val list = rememberLazyListState()
@@ -369,13 +375,47 @@ fun CalendarScreen(snapshot: WidgetSnapshot, accent: Color) {
         items(season) {
             val past = raceDayDate(it).isBefore(today)
             val color = if (past) Muted else Color.White
-            Card(corner = 14.dp, padding = 12.dp) {
+            // Finished rounds open their results.
+            val toggle = { open = if (open == it.round) null else it.round }
+            Card(corner = 14.dp, padding = 12.dp, onClick = toggle.takeIf { _ -> past }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Label(it.round, 14, color, heading = true, modifier = Modifier.width(24.dp))
                     Label(flagOf(it) ?: "🏁", 14)
                     Label(shortRaceName(it.raceName), 14, color, modifier = Modifier.weight(1f), maxLines = 1)
                     Label(weekendDates(it), 12, Muted)
                 }
+                if (past && open == it.round) RoundResults(it, results)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundResults(race: Race, load: suspend (Race) -> List<RaceResult>) {
+    var attempt by remember { mutableStateOf(0) }
+    val state by produceState<Result<List<RaceResult>>?>(null, race.season, race.round, attempt) {
+        value = null
+        value = try {
+            Result.success(load(race))
+        } catch (e: IOException) {
+            Result.failure(e)
+        }
+    }
+    val rows = state?.getOrNull()
+    Spacer(Modifier.height(8.dp))
+    when {
+        state == null -> Label("Loading results…", 12, Muted)
+        rows == null -> Label(
+            "Couldn't load results. Tap to retry.", 12, Muted,
+            modifier = Modifier.clickable { attempt++ }.padding(vertical = 6.dp)
+        )
+        rows.isEmpty() -> Label("Results are not published yet.", 12, Muted)
+        else -> rows.forEach {
+            Row(Modifier.padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Label(it.positionText ?: it.position, 12, heading = true, modifier = Modifier.width(24.dp))
+                Label(driverName(it.driver), 12, modifier = Modifier.weight(1f), maxLines = 1)
+                Label(it.time?.time ?: it.status.orEmpty(), 12, Muted, maxLines = 1)
+                Label(it.points, 12, heading = true)
             }
         }
     }

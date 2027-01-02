@@ -26,6 +26,8 @@ class JolpicaApi(
 
     suspend fun fetchLastResults(): String = fetch("current/last/results.json")
 
+    suspend fun fetchResults(season: String, round: String): String = fetch("$season/$round/results.json")
+
     suspend fun fetchNextQualifying(): String = fetch("current/next/qualifying.json")
 
     suspend fun fetchWeather(latitude: String, longitude: String): String =
