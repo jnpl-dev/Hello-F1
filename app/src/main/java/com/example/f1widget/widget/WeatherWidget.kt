@@ -47,6 +47,8 @@ class WeatherWidget : GlanceAppWidget() {
         val now = Instant.now()
         val state = WidgetState(snapshot, now)
         val next = nextRaceSession(snapshot.races, now)
+        val today = LocalDate.now()
+        val weekend = if (next == null) nextWeekend(snapshot.calendar, today) else null
         val race = next?.race
         val raceDay = race?.let(::raceDayDate)
         val dayWeather = if (raceDay != null) dayWeatherFor(snapshot.weather, raceDay) else null
@@ -60,7 +62,15 @@ class WeatherWidget : GlanceAppWidget() {
                 else -> {
                     val currentRace = race
                     val currentDay = dayWeather
-                    if (currentRace == null || raceDay == null || currentDay == null) {
+                    if (weekend != null) {
+                        EmptyDataCard(
+                            label = "WEATHER",
+                            title = shortRaceName(weekend.raceName),
+                            message = "Weekend ${weekendCountdown(weekend, today)}. Times to be announced.",
+                            state = state,
+                            shape = shape
+                        )
+                    } else if (currentRace == null || raceDay == null || currentDay == null) {
                         EmptyDataCard(
                             label = "WEATHER",
                             title = "Forecast unavailable",

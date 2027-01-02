@@ -2,6 +2,7 @@ package com.example.f1widget.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class F1Response(
@@ -33,7 +34,7 @@ data class Race(
     val round: String,
     val url: String? = null,
     val raceName: String,
-    @SerialName("Circuit") val circuit: Circuit,
+    @SerialName("Circuit") val circuit: Circuit? = null,
     val date: String,
     val time: String? = null,
     @SerialName("FirstPractice") val firstPractice: Session? = null,
@@ -44,7 +45,8 @@ data class Race(
     @SerialName("SprintQualifying") val sprintQualifying: Session? = null,
     @SerialName("SprintShootout") val sprintShootout: Session? = null,
     @SerialName("Results") val results: List<RaceResult> = emptyList(),
-    @SerialName("QualifyingResults") val qualifyingResults: List<QualifyingResult> = emptyList()
+    @SerialName("QualifyingResults") val qualifyingResults: List<QualifyingResult> = emptyList(),
+    @Transient val startDate: String? = null
 )
 
 @Serializable

@@ -15,6 +15,8 @@ import com.example.f1widget.domain.scheduleFor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -78,6 +80,30 @@ fun dayWeatherFor(
     snapshotWeather: com.example.f1widget.data.WeatherResponse?,
     date: LocalDate
 ): DayWeather? = dailyWeather(snapshotWeather, date)
+
+/** Next race known only by date (no session times). */
+fun nextWeekend(races: List<Race>, today: LocalDate): Race? =
+    races.firstOrNull { it.time == null && !LocalDate.parse(it.date).isBefore(today) }
+
+fun weekendCountdown(race: Race, today: LocalDate): String {
+    val days = ChronoUnit.DAYS.between(today, LocalDate.parse(race.startDate ?: race.date))
+    return when {
+        days <= 0 -> "this weekend"
+        days == 1L -> "in 1 day"
+        else -> "in $days days"
+    }
+}
+
+fun weekendDates(race: Race): String {
+    val format = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
+    val end = LocalDate.parse(race.date)
+    val start = LocalDate.parse(race.startDate ?: race.date)
+    return if (start == end) end.format(format) else "${start.format(format)} - ${end.format(format)}"
+}
+
+/** Standings still belong to a finished season until the new one has its own. */
+fun isFinalStandings(next: NextRaceSession?, standingsSeason: String?): Boolean =
+    next == null || (standingsSeason != null && next.race.season != standingsSeason)
 
 private val DefaultSessions = listOf(
     SessionType.FIRST_PRACTICE,

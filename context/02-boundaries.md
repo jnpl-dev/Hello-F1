@@ -17,5 +17,5 @@
 - Use official F1 logos, fonts, team logos or driver photos, or download external images. User-supplied helmet, team-logo and car assets in app/src/main/res/assets/ are allowed and may be converted into app resources.
 - Call OpenF1 or any live timing source
 - Refresh more often than once an hour (hard API limits: 4/s, 500/hour)
-- Hardcode standings, drivers, teams or race dates as real data (test fixtures are fine)
+- Hardcode standings, drivers, teams or race dates as real data (test fixtures are fine). One exception: the bundled `resources/calendar_2027.json` weekend seed, used only while the API has no races
 - Use `git push --force`, `git reset --hard`, or commit `local.properties`

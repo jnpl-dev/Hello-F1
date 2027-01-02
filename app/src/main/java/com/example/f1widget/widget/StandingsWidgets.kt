@@ -41,7 +41,7 @@ class DriversStandingsWidget : GlanceAppWidget() {
         if (!snapshot.hasCache) ensureRefreshScheduled(context)
         val now = Instant.now()
         val state = WidgetState(snapshot, now)
-        val offSeason = nextRaceSession(snapshot.races, now) == null
+        val offSeason = isFinalStandings(nextRaceSession(snapshot.races, now), snapshot.standingsSeason)
         val rows = snapshot.driverStandings.map {
             StandingRowData(
                 positionOf(it.position, it.positionText),
@@ -85,7 +85,7 @@ class TeamsStandingsWidget : GlanceAppWidget() {
         if (!snapshot.hasCache) ensureRefreshScheduled(context)
         val now = Instant.now()
         val state = WidgetState(snapshot, now)
-        val offSeason = nextRaceSession(snapshot.races, now) == null
+        val offSeason = isFinalStandings(nextRaceSession(snapshot.races, now), snapshot.standingsSeason)
         val rows = snapshot.constructorStandings.map {
             StandingRowData(
                 positionOf(it.position, it.positionText),

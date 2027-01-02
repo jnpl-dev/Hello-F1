@@ -33,6 +33,7 @@ import com.example.f1widget.domain.qualifyingStartOf
 import com.example.f1widget.domain.raceStartOf
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
+import java.time.LocalDate
 
 class QualifyingGridWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -52,7 +53,7 @@ class QualifyingGridWidget : GlanceAppWidget() {
             when {
                 state.loading -> LoadingForShape(shape)
                 state.error -> ErrorForShape(shape, state.errorNoConnection)
-                race == null || grid.isEmpty() -> QualifyingPending(race, qualiStart, state, shape)
+                race == null || grid.isEmpty() -> QualifyingPending(race, nextWeekend(snapshot.calendar, LocalDate.now()).takeIf { race == null }, qualiStart, state, shape)
                 else -> QualifyingGrid(race, grid, favId, raceStart, state, shape)
             }
         }
@@ -60,9 +61,12 @@ class QualifyingGridWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun QualifyingPending(race: Race?, qualiStart: Instant?, state: WidgetState, shape: WidgetShape) {
+private fun QualifyingPending(race: Race?, weekend: Race?, qualiStart: Instant?, state: WidgetState, shape: WidgetShape) {
     val metrics = widgetMetrics()
-    val time = qualiStart?.let(::formatDayTime) ?: "Time TBA"
+    val time = qualiStart?.let(::formatDayTime)
+        ?: weekend?.let { weekendCountdown(it, LocalDate.now()).replaceFirstChar(Char::uppercase) }
+        ?: "Time TBA"
+    val hint = if (weekend != null) "TIMES TO BE ANNOUNCED" else "APPEARS AFTER QUALIFYING"
     val raceStart = race?.let(::raceStartOf)
     val raceLabel = "Race · ${raceStart?.let(::formatDayTime) ?: "TBA"}"
     if (shape.tall) {
@@ -90,7 +94,7 @@ private fun QualifyingPending(race: Race?, qualiStart: Instant?, state: WidgetSt
             F1Text(time, 34f, Pal.Accent, lineHeight = 42f, maxWidth = contentWidth, maxLines = 1)
             Spacer(GlanceModifier.height(metrics.dim(2f).dp))
             F1Text(
-                "APPEARS AFTER QUALIFYING",
+                hint,
                 11f,
                 Pal.Muted,
                 bold = false,
@@ -144,7 +148,7 @@ private fun QualifyingPending(race: Race?, qualiStart: Instant?, state: WidgetSt
             F1Text(time, 34f, Pal.Accent, lineHeight = 42f, maxWidth = contentWidth, maxLines = 1)
             Spacer(GlanceModifier.height(metrics.dim(2f).dp))
             F1Text(
-                "APPEARS AFTER QUALIFYING",
+                hint,
                 11f,
                 Pal.Muted,
                 bold = false,

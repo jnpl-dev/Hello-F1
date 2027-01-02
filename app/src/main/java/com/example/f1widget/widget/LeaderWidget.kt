@@ -45,7 +45,7 @@ class LeaderWidget : GlanceAppWidget() {
                     state = state,
                     shape = shape
                 )
-                next == null -> ChampionCard(leader, state)
+                isFinalStandings(next, snapshot.standingsSeason) -> ChampionCard(leader, state)
                 else -> LeaderCard(leader, state)
             }
         }
@@ -229,17 +229,6 @@ private fun ChampionCard(leader: DriverStanding, state: WidgetState) {
                     9,
                     icon,
                     maxWidth = (contentWidth - icon - iconGap).coerceAtLeast(20f)
-                )
-            } else {
-                F1Text(
-                    "Next race date TBA",
-                    9f,
-                    Pal.Muted,
-                    bold = false,
-                    italic = false,
-                    lineHeight = 12f,
-                    maxWidth = contentWidth,
-                    maxLines = 1
                 )
             }
         }

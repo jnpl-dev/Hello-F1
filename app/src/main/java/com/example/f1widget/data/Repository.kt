@@ -45,8 +45,13 @@ data class WidgetSnapshot(
     val favouriteDriverId: String?,
     val favouriteConstructorId: String?,
     val refreshFailed: Boolean,
-    val refreshError: String? = null
+    val refreshError: String? = null,
+    val standingsSeason: String? = null
 ) {
+    /** API races, or the bundled seed while none are published. */
+    val calendar: List<Race>
+        get() = races.ifEmpty { bundledCalendar }
+
     val hasCache: Boolean
         get() = updatedAt != null || races.isNotEmpty() || driverStandings.isNotEmpty() ||
             constructorStandings.isNotEmpty() || lastRace != null ||
@@ -139,7 +144,8 @@ class Repository(
             favouriteDriverId = prefs[CacheKeys.favouriteDriver],
             favouriteConstructorId = prefs[CacheKeys.favouriteConstructor],
             refreshFailed = prefs[CacheKeys.refreshFailed] ?: false,
-            refreshError = prefs[CacheKeys.refreshError]
+            refreshError = prefs[CacheKeys.refreshError],
+            standingsSeason = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable?.season
         )
     }
 
@@ -151,8 +157,8 @@ class Repository(
         val race = races.firstOrNull { race ->
             scheduleFor(race).any { it.start == session.start && it.type == session.type }
         } ?: return null
-        val latitude = race.circuit.location.lat ?: return null
-        val longitude = race.circuit.location.longitude ?: return null
+        val latitude = race.circuit?.location?.lat ?: return null
+        val longitude = race.circuit?.location?.longitude ?: return null
         return runCatching { api.fetchWeather(latitude, longitude) }.getOrNull()
     }
 

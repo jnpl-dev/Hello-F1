@@ -25,6 +25,7 @@ import com.example.f1widget.domain.sessionShortLabel
 import com.example.f1widget.domain.shortRaceName
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
+import java.time.LocalDate
 
 class RaceWeekendWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -35,7 +36,10 @@ class RaceWeekendWidget : GlanceAppWidget() {
         val now = Instant.now()
         val state = WidgetState(snapshot, now)
         val next = nextRaceSession(snapshot.races, now)
-        val race = next?.race
+        val today = LocalDate.now()
+        val race = next?.race ?: nextWeekend(snapshot.calendar, today)
+        val pending = race?.takeIf { next == null }
+            ?.let { "${weekendCountdown(it, today).replaceFirstChar(Char::uppercase)} · Times to be announced" }
 
         provideContent {
             val shape = shapeFor(LocalSize.current)
@@ -46,6 +50,7 @@ class RaceWeekendWidget : GlanceAppWidget() {
                     title = race?.let { shortRaceName(it.raceName) } ?: "Race weekend",
                     rows = timetable(race),
                     nextStart = next?.session?.start,
+                    pending = pending,
                     state = state,
                     shape = shape
                 )
@@ -62,6 +67,7 @@ private fun Timetable(
     title: String,
     rows: List<Pair<SessionType, Instant?>>,
     nextStart: Instant?,
+    pending: String?,
     state: WidgetState,
     shape: WidgetShape
 ) {
@@ -70,6 +76,9 @@ private fun Timetable(
     val width = metrics.innerWidth(pad)
     val icon = metrics.dim(11f).toInt().coerceAtLeast(8)
     val note: @Composable (Float) -> Unit = { maxWidth ->
+        if (pending != null) {
+            F1Text(pending, 11f, Pal.Secondary, bold = false, italic = false, maxWidth = maxWidth, maxLines = 2, lineHeight = 15f)
+        }
         if (state.offline) {
             OfflineIndicator(state.offlineUpdated, Pal.Muted, 10, icon, maxWidth = maxWidth - icon * 2)
         }
@@ -80,7 +89,7 @@ private fun Timetable(
             val summary = listOf(upcoming, rows.last()).distinct().joinToString("   ", transform = ::rowText)
             F1Text(title, 15f, Pal.Text, maxWidth = width, lineHeight = 20f)
             Spacer(GlanceModifier.defaultWeight())
-            F1Text(summary, 13f, Pal.Secondary, bold = false, italic = false, maxWidth = width, lineHeight = 18f)
+            F1Text(pending ?: summary, 13f, Pal.Secondary, bold = false, italic = false, maxWidth = width, lineHeight = 18f)
         }
         shape.tall -> GradientCard(listOf(Pal.RedDeep, Pal.Bg), GradientDir.TO_B, padding = pad) {
             F1Text(title, 24f, Pal.Text, maxWidth = width, maxLines = 2, lineHeight = 32f)

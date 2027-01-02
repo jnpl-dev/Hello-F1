@@ -27,10 +27,10 @@ class ModelsTest {
         assertEquals("2026", first.season)
         assertEquals("1", first.round)
         assertEquals("Australian Grand Prix", first.raceName)
-        assertEquals("albert_park", first.circuit.circuitId)
-        assertEquals("Albert Park Grand Prix Circuit", first.circuit.circuitName)
-        assertEquals("144.968", first.circuit.location.longitude)
-        assertEquals("Melbourne", first.circuit.location.locality)
+        assertEquals("albert_park", first.circuit?.circuitId)
+        assertEquals("Albert Park Grand Prix Circuit", first.circuit?.circuitName)
+        assertEquals("144.968", first.circuit?.location?.longitude)
+        assertEquals("Melbourne", first.circuit?.location?.locality)
         assertEquals("2026-03-08", first.date)
         assertEquals("04:00:00Z", first.time)
         assertEquals("2026-03-06", first.firstPractice?.date)
@@ -71,7 +71,7 @@ class ModelsTest {
         assertNull(race.qualifying)
         assertNull(race.sprint)
         assertNull(race.url)
-        assertNull(race.circuit.url)
+        assertNull(race.circuit?.url)
 
         val empty = json.decodeFromString<F1Response>(
             """

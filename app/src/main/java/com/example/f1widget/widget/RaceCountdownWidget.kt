@@ -26,6 +26,8 @@ import com.example.f1widget.domain.sessionPillLabel
 import com.example.f1widget.domain.shortRaceName
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
+import java.time.LocalDate
+import com.example.f1widget.data.Race
 
 class RaceCountdownWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -38,6 +40,8 @@ class RaceCountdownWidget : GlanceAppWidget() {
         val next = nextRaceSession(snapshot.races, now)
         val remaining = next?.let { formatCountdown(now, it.session.start) }
         val live = next != null && !next.session.start.isAfter(now)
+        val today = LocalDate.now()
+        val weekend = nextWeekend(snapshot.calendar, today)
 
         provideContent {
             val shape = shapeFor(LocalSize.current)
@@ -45,6 +49,7 @@ class RaceCountdownWidget : GlanceAppWidget() {
                 state.loading -> LoadingForShape(shape)
                 state.error -> ErrorForShape(shape, state.errorNoConnection)
                 next != null -> CountdownCard(next, remaining, live, state, shape)
+                weekend != null -> DaysCard(weekend, today, state, shape)
                 else -> EmptyDataCard(
                     label = "NEXT RACE",
                     title = "Date to be announced",
@@ -184,6 +189,30 @@ private fun CountdownCard(
                     iconSize = metrics.dim(12f).toInt().coerceAtLeast(8)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun DaysCard(race: Race, today: LocalDate, state: WidgetState, shape: WidgetShape) {
+    val metrics = widgetMetrics()
+    val pad = if (metrics.narrow || metrics.short) 10 else 12
+    val width = metrics.innerWidth(pad)
+    val countdown = weekendCountdown(race, today).replaceFirstChar { it.uppercase() }
+    ImageCard(
+        background = if (state.offline) R.drawable.bg_red_diag_off else R.drawable.bg_red_diag,
+        padding = pad
+    ) {
+        F1Text(shortRaceName(race.raceName), 14f, Pal.Text, maxWidth = width, maxLines = if (shape.short) 1 else 2, lineHeight = 20f)
+        Spacer(GlanceModifier.defaultWeight())
+        F1Text(countdown, if (shape.short) 18f else 30f, Pal.Text, maxWidth = width, lineHeight = if (shape.short) 22f else 36f)
+        if (!shape.short) {
+            F1Text(weekendDates(race), 13f, Pal.Text, bold = false, italic = false, maxWidth = width, lineHeight = 18f)
+            Spacer(GlanceModifier.defaultWeight())
+        }
+        F1Text("Times to be announced", 11f, Pal.Secondary, bold = false, italic = false, maxWidth = width, lineHeight = 15f)
+        if (state.offline && !shape.short) {
+            OfflineIndicator(state.offlineUpdated, Pal.Muted, 10, metrics.dim(12f).toInt().coerceAtLeast(8))
         }
     }
 }
