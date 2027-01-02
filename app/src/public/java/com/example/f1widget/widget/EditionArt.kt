@@ -7,6 +7,6 @@ import com.example.f1widget.R
 @DrawableRes
 internal fun extraHelmetRes(driverId: String?): Int? = when (driverId) {
     "arvid_lindblad", "tsunoda" -> R.drawable.helmet_team_racingbulls
-    "ryo_hirakawa" -> R.drawable.helmet_team_haas
+    "ryo_hirakawa", "rafael_camara" -> R.drawable.helmet_team_haas
     else -> null
 }
