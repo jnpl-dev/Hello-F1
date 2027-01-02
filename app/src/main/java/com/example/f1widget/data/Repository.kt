@@ -10,11 +10,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.f1widget.domain.nextSession
 import com.example.f1widget.domain.scheduleFor
+import com.example.f1widget.domain.use24HourTime
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 
@@ -32,6 +36,9 @@ private object CacheKeys {
     val favouriteConstructor = stringPreferencesKey("favourite_constructor")
     val refreshFailed = booleanPreferencesKey("refresh_failed")
     val refreshError = stringPreferencesKey("refresh_error")
+    val season = stringPreferencesKey("season")
+    val use24Hour = booleanPreferencesKey("use_24_hour")
+    val teamAccent = booleanPreferencesKey("team_accent")
 }
 
 data class WidgetSnapshot(
@@ -46,11 +53,18 @@ data class WidgetSnapshot(
     val favouriteConstructorId: String?,
     val refreshFailed: Boolean,
     val refreshError: String? = null,
-    val standingsSeason: String? = null
+    val standingsSeason: String? = null,
+    val seasonRaces: List<Race> = emptyList(),
+    val use24Hour: Boolean = true,
+    val teamAccent: Boolean = false
 ) {
     /** API races, or the bundled seed while none are published. */
     val calendar: List<Race>
         get() = races.ifEmpty { bundledCalendar }
+
+    /** Whole season for the calendar screen. */
+    val season: List<Race>
+        get() = seasonRaces.ifEmpty { bundledCalendar }
 
     val hasCache: Boolean
         get() = updatedAt != null || races.isNotEmpty() || driverStandings.isNotEmpty() ||
@@ -92,6 +106,7 @@ class Repository(
             return decoded?.let { raw to it }
         }
         val races = source(api::fetchRaces)
+        val season = source { api.fetchSeason(LocalDate.now().year) }
         val driverStandings = source(api::fetchDriverStandings)
         val constructorStandings = source(api::fetchConstructorStandings)
         val results = source(api::fetchLastResults)
@@ -100,6 +115,8 @@ class Repository(
 
         appContext.cacheDataStore.edit { prefs ->
             races?.let { prefs[CacheKeys.races] = it.first }
+            season?.takeIf { !it.second.mrData.raceTable?.races.isNullOrEmpty() }
+                ?.let { prefs[CacheKeys.season] = it.first }
             // Off-season returns empty standings; keep last season's until new ones exist.
             driverStandings?.takeIf { hasStandings(it.second) }
                 ?.let { prefs[CacheKeys.driverStandings] = it.first }
@@ -126,8 +143,22 @@ class Repository(
         }
     }
 
-    suspend fun snapshot(): WidgetSnapshot {
-        val prefs = prefs()
+    suspend fun snapshot(): WidgetSnapshot = toSnapshot(prefs())
+
+    /** Emits on every cache or setting change, so open widget sessions and the app stay current. */
+    val snapshots: Flow<WidgetSnapshot>
+        get() = appContext.cacheDataStore.data.map(::toSnapshot)
+
+    suspend fun setUse24Hour(value: Boolean) {
+        appContext.cacheDataStore.edit { it[CacheKeys.use24Hour] = value }
+    }
+
+    suspend fun setTeamAccent(value: Boolean) {
+        appContext.cacheDataStore.edit { it[CacheKeys.teamAccent] = value }
+    }
+
+    private fun toSnapshot(prefs: Preferences): WidgetSnapshot {
+        use24HourTime = prefs[CacheKeys.use24Hour] ?: true
         return WidgetSnapshot(
             races = decode(prefs[CacheKeys.races])?.mrData?.raceTable?.races.orEmpty(),
             driverStandings = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable
@@ -145,7 +176,10 @@ class Repository(
             favouriteConstructorId = prefs[CacheKeys.favouriteConstructor],
             refreshFailed = prefs[CacheKeys.refreshFailed] ?: false,
             refreshError = prefs[CacheKeys.refreshError],
-            standingsSeason = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable?.season
+            standingsSeason = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable?.season,
+            seasonRaces = decode(prefs[CacheKeys.season])?.mrData?.raceTable?.races.orEmpty(),
+            use24Hour = use24HourTime,
+            teamAccent = prefs[CacheKeys.teamAccent] ?: false
         )
     }
 

@@ -1,13 +1,18 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.glance.currentState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -27,7 +32,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.unit.ColorProvider
-import com.example.f1widget.MainActivity
+import androidx.glance.LocalContext
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.Repository
@@ -36,40 +41,47 @@ import com.example.f1widget.domain.winsText
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
 
+/** Per widget instance; absent means "follow my favourite". */
+val FavouriteChoice = stringPreferencesKey("favourite_choice")
+
 class FavouriteDriverWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val favId = snapshot.favouriteDriverId
-        val standing = favId?.let { fav ->
-            snapshot.driverStandings.firstOrNull { it.driver.driverId == fav }
-        }
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                favId == null -> PickFavouriteCard(
-                    label = "MY DRIVER",
-                    title = "Pick your driver",
-                    message = "Tap to choose your favourite driver in the app.",
-                    accent = Pal.LightBlue,
-                    state = state,
-                    shape = shape
-                )
-                standing == null -> PickFavouriteCard(
-                    label = "MY DRIVER",
-                    title = "Driver not found",
-                    message = "Your saved driver is not in the latest standings. Tap to change it.",
-                    accent = Pal.LightBlue,
-                    state = state,
-                    shape = shape
-                )
-                else -> DriverCard(standing, state, shape)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val favId = currentState<Preferences>()[FavouriteChoice] ?: snapshot.favouriteDriverId
+            val standing = favId?.let { fav ->
+                snapshot.driverStandings.firstOrNull { it.driver.driverId == fav }
+            }
+            TapTarget(context, AppTab.FAVOURITES) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    favId == null -> PickFavouriteCard(
+                        label = "MY DRIVER",
+                        title = "Pick your driver",
+                        message = "Tap to choose your favourite driver in the app.",
+                        accent = Pal.LightBlue,
+                        state = state,
+                        shape = shape
+                    )
+                    standing == null -> PickFavouriteCard(
+                        label = "MY DRIVER",
+                        title = "Driver not found",
+                        message = "Your saved driver is not in the latest standings. Tap to change it.",
+                        accent = Pal.LightBlue,
+                        state = state,
+                        shape = shape
+                    )
+                    else -> DriverCard(standing, state, shape)
+                }
             }
         }
     }
@@ -79,37 +91,41 @@ class FavouriteTeamWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val favId = snapshot.favouriteConstructorId
-        val standing = favId?.let { fav ->
-            snapshot.constructorStandings.firstOrNull { it.constructor.constructorId == fav }
-        }
-        val drivers = if (favId != null) teamDrivers(snapshot.driverStandings, favId) else emptyList()
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                favId == null -> PickFavouriteCard(
-                    label = "MY TEAM",
-                    title = "Pick your team",
-                    message = "Tap to choose your favourite team in the app.",
-                    accent = Pal.Gold,
-                    state = state,
-                    shape = shape
-                )
-                standing == null -> PickFavouriteCard(
-                    label = "MY TEAM",
-                    title = "Team not found",
-                    message = "Your saved team is not in the latest standings. Tap to change it.",
-                    accent = Pal.Gold,
-                    state = state,
-                    shape = shape
-                )
-                else -> TeamCard(standing, drivers, state, shape)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val favId = currentState<Preferences>()[FavouriteChoice] ?: snapshot.favouriteConstructorId
+            val standing = favId?.let { fav ->
+                snapshot.constructorStandings.firstOrNull { it.constructor.constructorId == fav }
+            }
+            val drivers = if (favId != null) teamDrivers(snapshot.driverStandings, favId) else emptyList()
+            TapTarget(context, AppTab.FAVOURITES) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    favId == null -> PickFavouriteCard(
+                        label = "MY TEAM",
+                        title = "Pick your team",
+                        message = "Tap to choose your favourite team in the app.",
+                        accent = Pal.Gold,
+                        state = state,
+                        shape = shape
+                    )
+                    standing == null -> PickFavouriteCard(
+                        label = "MY TEAM",
+                        title = "Team not found",
+                        message = "Your saved team is not in the latest standings. Tap to change it.",
+                        accent = Pal.Gold,
+                        state = state,
+                        shape = shape
+                    )
+                    else -> TeamCard(standing, drivers, state, shape)
+                }
             }
         }
     }
@@ -130,7 +146,7 @@ private fun PickFavouriteCard(
         val contentWidth = metrics.innerWidth(pad)
         DarkCard(
             padding = pad,
-            modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())
+            modifier = GlanceModifier.clickable(openApp(LocalContext.current, AppTab.FAVOURITES))
         ) {
             Row(
                 modifier = GlanceModifier.fillMaxSize(),
@@ -157,7 +173,7 @@ private fun PickFavouriteCard(
         val contentWidth = metrics.innerWidth(pad)
         DarkCard(
             padding = pad,
-            modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())
+            modifier = GlanceModifier.clickable(openApp(LocalContext.current, AppTab.FAVOURITES))
         ) {
             F1Text(label, 11f, accent, bold = true, italic = false, lineHeight = 16f, maxWidth = contentWidth, maxLines = 1)
             Spacer(GlanceModifier.height(metrics.dim(4f).dp))
@@ -564,7 +580,8 @@ private fun DriverTall(
             constructorId = constructorId,
             width = (contentWidth * 0.42f).dp,
             height = (contentWidth * 0.42f).dp,
-            alignment = Alignment.TopEnd
+            alignment = Alignment.TopEnd,
+            topInset = 10.dp
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp),
@@ -658,6 +675,7 @@ private fun DriverBoard(
             width = helmet.dp,
             height = helmet.dp,
             alignment = Alignment.TopEnd,
+            topInset = 10.dp,
             endInset = (helmet * 0.65f).dp
         )
         Column(modifier = GlanceModifier.fillMaxSize().padding(pad.dp)) {
@@ -896,7 +914,8 @@ private fun TeamSquare(
             constructorId = constructorId,
             width = (contentWidth * 0.34f).dp,
             height = (contentWidth * 0.34f).dp,
-            alignment = Alignment.TopEnd
+            alignment = Alignment.TopEnd,
+            topInset = 10.dp
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
@@ -984,7 +1003,8 @@ private fun TeamWide(
             constructorId = constructorId,
             width = (contentHeight * 0.55f).dp,
             height = (contentHeight * 0.55f).dp,
-            alignment = Alignment.TopCenter
+            alignment = Alignment.TopCenter,
+            topInset = 10.dp
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
@@ -1069,7 +1089,8 @@ private fun TeamTall(
             constructorId = constructorId,
             width = (contentWidth * 0.42f).dp,
             height = (contentWidth * 0.42f).dp,
-            alignment = Alignment.TopEnd
+            alignment = Alignment.TopEnd,
+            topInset = 10.dp
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)

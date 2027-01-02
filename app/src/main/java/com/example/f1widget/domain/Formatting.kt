@@ -67,8 +67,12 @@ fun formatCountdown(now: Instant, start: Instant): String? {
     }
 }
 
+/** The 24 hour setting, mirrored from preferences whenever a snapshot is read. */
+@Volatile
+var use24HourTime = true
+
 fun formatDayTime(instant: Instant): String =
-    DateTimeFormatter.ofPattern("EEE HH:mm", Locale.getDefault())
+    DateTimeFormatter.ofPattern(if (use24HourTime) "EEE HH:mm" else "EEE h:mm a", Locale.getDefault())
         .format(instant.atZone(ZoneId.systemDefault()))
 
 fun formatUpdatedShort(instant: Instant): String =

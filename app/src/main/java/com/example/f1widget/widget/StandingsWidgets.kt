@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -37,41 +40,45 @@ class DriversStandingsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val offSeason = isFinalStandings(nextRaceSession(snapshot.races, now), snapshot.standingsSeason)
-        val rows = snapshot.driverStandings.map {
-            StandingRowData(
-                positionOf(it.position, it.positionText),
-                driverName(it.driver),
-                it.points,
-                driverId = it.driver.driverId,
-                constructorId = it.currentConstructor?.constructorId
-            )
-        }
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                rows.isEmpty() -> EmptyDataCard(
-                    label = "Formula 1 Driver Standings",
-                    title = "Standings unavailable",
-                    message = "No drivers' championship standings in the latest data.",
-                    state = state,
-                    shape = shape
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val offSeason = isFinalStandings(nextRaceSession(snapshot.races, now), snapshot.standingsSeason)
+            val rows = snapshot.driverStandings.map {
+                StandingRowData(
+                    positionOf(it.position, it.positionText),
+                    driverName(it.driver),
+                    it.points,
+                    driverId = it.driver.driverId,
+                    constructorId = it.currentConstructor?.constructorId
                 )
-                else -> StandingsCard(
-                    label = "Formula 1 Driver Standings",
-                    rows = rows,
-                    isDrivers = true,
-                    offSeason = offSeason,
-                    labelColor = if (offSeason) Pal.LightBlue else Pal.Accent,
-                    state = state,
-                    shape = shape
-                )
+            }
+            TapTarget(context, AppTab.STANDINGS) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    rows.isEmpty() -> EmptyDataCard(
+                        label = "Formula 1 Driver Standings",
+                        title = "Standings unavailable",
+                        message = "No drivers' championship standings in the latest data.",
+                        state = state,
+                        shape = shape
+                    )
+                    else -> StandingsCard(
+                        label = "Formula 1 Driver Standings",
+                        rows = rows,
+                        isDrivers = true,
+                        offSeason = offSeason,
+                        labelColor = if (offSeason) Pal.LightBlue else Pal.Accent,
+                        state = state,
+                        shape = shape
+                    )
+                }
             }
         }
     }
@@ -81,40 +88,44 @@ class TeamsStandingsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val offSeason = isFinalStandings(nextRaceSession(snapshot.races, now), snapshot.standingsSeason)
-        val rows = snapshot.constructorStandings.map {
-            StandingRowData(
-                positionOf(it.position, it.positionText),
-                it.constructor.name,
-                it.points,
-                constructorId = it.constructor.constructorId
-            )
-        }
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                rows.isEmpty() -> EmptyDataCard(
-                    label = "Formula 1 Team Standings",
-                    title = "Standings unavailable",
-                    message = "No constructors' championship standings in the latest data.",
-                    state = state,
-                    shape = shape
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val offSeason = isFinalStandings(nextRaceSession(snapshot.races, now), snapshot.standingsSeason)
+            val rows = snapshot.constructorStandings.map {
+                StandingRowData(
+                    positionOf(it.position, it.positionText),
+                    it.constructor.name,
+                    it.points,
+                    constructorId = it.constructor.constructorId
                 )
-                else -> StandingsCard(
-                    label = "Formula 1 Team Standings",
-                    rows = rows,
-                    isDrivers = false,
-                    offSeason = offSeason,
-                    labelColor = if (offSeason) Pal.Gold else Pal.Accent,
-                    state = state,
-                    shape = shape
-                )
+            }
+            TapTarget(context, AppTab.TEAM_STANDINGS) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    rows.isEmpty() -> EmptyDataCard(
+                        label = "Formula 1 Team Standings",
+                        title = "Standings unavailable",
+                        message = "No constructors' championship standings in the latest data.",
+                        state = state,
+                        shape = shape
+                    )
+                    else -> StandingsCard(
+                        label = "Formula 1 Team Standings",
+                        rows = rows,
+                        isDrivers = false,
+                        offSeason = offSeason,
+                        labelColor = if (offSeason) Pal.Gold else Pal.Accent,
+                        state = state,
+                        shape = shape
+                    )
+                }
             }
         }
     }
@@ -142,7 +153,7 @@ private fun StandingsCard(
     val railWidth = if (showRail) {
         val fraction = when {
             shape.short -> 0.26f
-            !isDrivers -> 0.44f
+            !isDrivers -> 0.52f
             else -> 0.32f
         }
         (contentWidth * fraction).coerceAtLeast(56f)
@@ -284,13 +295,13 @@ private fun StandingsVisualRail(
         modifier = GlanceModifier.width(width.dp).fillMaxHeight(),
         contentAlignment = Alignment.Center
     ) {
-        WatermarkBackdrop(
-            constructorId = leader.constructorId,
-            width = (width * 1.04f).dp,
-            height = (height * 1.12f).dp,
-            alignment = Alignment.Center
-        )
         if (isDrivers) {
+            WatermarkBackdrop(
+                constructorId = leader.constructorId,
+                width = (width * 1.04f).dp,
+                height = (height * 1.12f).dp,
+                alignment = Alignment.Center
+            )
             if (!compact) {
                 Box(
                     modifier = GlanceModifier.fillMaxSize(),
@@ -322,17 +333,8 @@ private fun StandingsVisualRail(
                 )
             }
         } else {
-            val carWidth = (width * if (compact) 0.94f else 0.98f).coerceAtLeast(32f)
-            val carHeight = (carWidth / 4.44f).coerceAtLeast(8f)
-            Box(
-                modifier = GlanceModifier.fillMaxSize(),
-                contentAlignment = if (compact) Alignment.Center else Alignment.BottomEnd
-            ) {
-                TeamCarImage(
-                    constructorId = leader.constructorId,
-                    modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp)
-                )
-            }
+            val logo = minOf(width * 0.72f, height * if (compact) 0.8f else 0.5f).coerceAtLeast(20f)
+            CarOverLogo(leader.constructorId, carWidth = width, logo = logo)
         }
     }
 }

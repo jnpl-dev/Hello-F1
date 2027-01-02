@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -42,50 +45,54 @@ class WeatherWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val next = nextRaceSession(snapshot.races, now)
-        val today = LocalDate.now()
-        val weekend = if (next == null) nextWeekend(snapshot.calendar, today) else null
-        val race = next?.race
-        val raceDay = race?.let(::raceDayDate)
-        val dayWeather = if (raceDay != null) dayWeatherFor(snapshot.weather, raceDay) else null
-        val dates = race?.let(::raceWeekendDates).orEmpty()
-        val raceStart = race?.let(::raceStartOf)
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                else -> {
-                    val currentRace = race
-                    val currentDay = dayWeather
-                    if (weekend != null) {
-                        EmptyDataCard(
-                            label = "WEATHER",
-                            title = shortRaceName(weekend.raceName),
-                            message = "Weekend ${weekendCountdown(weekend, today)}. Times to be announced.",
-                            state = state,
-                            shape = shape
-                        )
-                    } else if (currentRace == null || raceDay == null || currentDay == null) {
-                        EmptyDataCard(
-                            label = "WEATHER",
-                            title = "Forecast unavailable",
-                            message = if (currentRace == null) {
-                                "No upcoming race weekend to forecast."
-                            } else {
-                                "Weather data arrives closer to the race weekend."
-                            },
-                            state = state,
-                            shape = shape
-                        )
-                    } else if (shape.narrow) {
-                        WeatherSquare(currentDay, raceStart, state)
-                    } else {
-                        WeatherWide(currentRace, raceDay, dates, snapshot.weather, state)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val next = nextRaceSession(snapshot.races, now)
+            val today = LocalDate.now()
+            val weekend = if (next == null) nextWeekend(snapshot.calendar, today) else null
+            val race = next?.race
+            val raceDay = race?.let(::raceDayDate)
+            val dayWeather = if (raceDay != null) dayWeatherFor(snapshot.weather, raceDay) else null
+            val dates = race?.let(::raceWeekendDates).orEmpty()
+            val raceStart = race?.let(::raceStartOf)
+            TapTarget(context, AppTab.HOME) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    else -> {
+                        val currentRace = race
+                        val currentDay = dayWeather
+                        if (weekend != null) {
+                            EmptyDataCard(
+                                label = "WEATHER",
+                                title = shortRaceName(weekend.raceName),
+                                message = "Weekend ${weekendCountdown(weekend, today)}. Times to be announced.",
+                                state = state,
+                                shape = shape
+                            )
+                        } else if (currentRace == null || raceDay == null || currentDay == null) {
+                            EmptyDataCard(
+                                label = "WEATHER",
+                                title = "Forecast unavailable",
+                                message = if (currentRace == null) {
+                                    "No upcoming race weekend to forecast."
+                                } else {
+                                    "Weather data arrives closer to the race weekend."
+                                },
+                                state = state,
+                                shape = shape
+                            )
+                        } else if (shape.narrow) {
+                            WeatherSquare(currentDay, raceStart, state)
+                        } else {
+                            WeatherWide(currentRace, raceDay, dates, snapshot.weather, state)
+                        }
                     }
                 }
             }

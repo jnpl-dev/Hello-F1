@@ -1,12 +1,14 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -22,7 +24,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
-import com.example.f1widget.MainActivity
+import androidx.glance.LocalContext
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.Repository
@@ -34,29 +36,33 @@ class MyGridWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val state = WidgetState(snapshot, Instant.now())
-        val driverId = snapshot.favouriteDriverId
-        val teamId = snapshot.favouriteConstructorId
-        val driverStanding = driverId?.let { fav ->
-            snapshot.driverStandings.firstOrNull { it.driver.driverId == fav }
-        }
-        val teamStanding = teamId?.let { fav ->
-            snapshot.constructorStandings.firstOrNull { it.constructor.constructorId == fav }
-        }
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                driverId == null || teamId == null -> PickMyGridCard(state, shape)
-                driverStanding == null || teamStanding == null -> PickMyGridCard(
-                    state,
-                    shape,
-                    missing = true
-                )
-                else -> MyGridCard(driverStanding, teamStanding, state, shape)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val state = WidgetState(snapshot, Instant.now())
+            val driverId = snapshot.favouriteDriverId
+            val teamId = snapshot.favouriteConstructorId
+            val driverStanding = driverId?.let { fav ->
+                snapshot.driverStandings.firstOrNull { it.driver.driverId == fav }
+            }
+            val teamStanding = teamId?.let { fav ->
+                snapshot.constructorStandings.firstOrNull { it.constructor.constructorId == fav }
+            }
+            TapTarget(context, AppTab.FAVOURITES) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    driverId == null || teamId == null -> PickMyGridCard(state, shape)
+                    driverStanding == null || teamStanding == null -> PickMyGridCard(
+                        state,
+                        shape,
+                        missing = true
+                    )
+                    else -> MyGridCard(driverStanding, teamStanding, state, shape)
+                }
             }
         }
     }
@@ -80,7 +86,7 @@ private fun PickMyGridCard(state: WidgetState, shape: WidgetShape, missing: Bool
         val titleWidth = (contentWidth - labelWidth - openWidth - gap * 2f).coerceAtLeast(24f)
         DarkCard(
             padding = pad,
-            modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())
+            modifier = GlanceModifier.clickable(openApp(LocalContext.current, AppTab.FAVOURITES))
         ) {
             Row(
                 modifier = GlanceModifier.fillMaxSize(),
@@ -109,7 +115,7 @@ private fun PickMyGridCard(state: WidgetState, shape: WidgetShape, missing: Bool
         val contentWidth = metrics.innerWidth(pad)
         DarkCard(
             padding = pad,
-            modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>())
+            modifier = GlanceModifier.clickable(openApp(LocalContext.current, AppTab.FAVOURITES))
         ) {
             F1Text("MY GRID", 11f, Pal.LightBlue, bold = true, italic = false, maxWidth = contentWidth, maxLines = 1)
             Spacer(GlanceModifier.height(metrics.dim(4f).dp))
@@ -347,7 +353,8 @@ private fun MyGridSplit(
                     constructorId = team.constructor.constructorId,
                     width = (cardContentWidth * 0.45f).dp,
                     height = (cardContentWidth * 0.45f).dp,
-                    alignment = Alignment.TopEnd
+                    alignment = Alignment.TopEnd,
+                    topInset = 10.dp
                 )
                 Column(
                     modifier = GlanceModifier.fillMaxSize().padding(innerPad.dp)
@@ -420,12 +427,12 @@ private fun MyGridBoard(
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
     val half = ((contentHeight - metrics.dim(18f)) / 2f).coerceAtLeast(40f)
-    val helmet = minOf(half * 0.76f, contentWidth * 0.34f).coerceAtLeast(28f)
-    val logo = (helmet * 0.6f).coerceAtLeast(20f)
-    val driverText = (contentWidth - helmet - logo - metrics.dim(8f)).coerceAtLeast(40f)
-    val carWidth = minOf(contentWidth * 0.72f, half * 0.6f * 4.44f).coerceAtLeast(48f)
-    val carHeight = (carWidth / 4.44f).coerceAtLeast(10f)
-    val teamText = (contentWidth - logo - metrics.dim(8f)).coerceAtLeast(40f)
+    val helmet = minOf(half * 0.94f, contentWidth * 0.4f).coerceAtLeast(28f)
+    val helmetUnit = helmet * 1.45f
+    val driverText = (contentWidth - helmetUnit - metrics.dim(4f)).coerceAtLeast(40f)
+    val carWidth = minOf(contentWidth * 0.68f, half * 3.2f).coerceAtLeast(48f)
+    val logo = (half * 0.72f).coerceAtLeast(20f)
+    val teamText = (contentWidth - carWidth - metrics.dim(4f)).coerceAtLeast(56f)
     val driverTeamId = driver.currentConstructor?.constructorId
     val teamId = team.constructor.constructorId
     HeroCard(
@@ -440,8 +447,14 @@ private fun MyGridBoard(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DriverHelmetImage(driverId = driver.driver.driverId, size = helmet.dp, fallbackLabel = "DRV")
-                TeamWatermarkImage(driverTeamId, GlanceModifier.width(logo.dp).height(logo.dp))
+                Box(modifier = GlanceModifier.width(helmetUnit.dp).height(helmet.dp)) {
+                    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
+                        TeamWatermarkImage(driverTeamId, GlanceModifier.width((helmet * 0.85f).dp).height((helmet * 0.85f).dp))
+                    }
+                    Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
+                        DriverHelmetImage(driverId = driver.driver.driverId, size = helmet.dp, fallbackLabel = "DRV")
+                    }
+                }
                 Column(
                     modifier = GlanceModifier.defaultWeight(),
                     horizontalAlignment = Alignment.End
@@ -452,19 +465,16 @@ private fun MyGridBoard(
                     F1Text("${driver.points} pts", 13f, Pal.Secondary, italic = false, lineHeight = 18f, maxWidth = driverText)
                 }
             }
-            Row(modifier = GlanceModifier.fillMaxWidth()) {
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                verticalAlignment = Alignment.Bottom
+            ) {
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     F1Text("MY TEAM · $teamRank", 11f, teamPal.tint, italic = false, maxWidth = teamText)
-                    F1Text(team.constructor.name, 22f, Pal.Text, lineHeight = 26f, maxWidth = teamText)
+                    F1Text(team.constructor.name, 22f, Pal.Text, lineHeight = 26f, maxWidth = teamText, maxLines = 2)
                     F1Text("${team.points} pts", 13f, Pal.Secondary, italic = false, lineHeight = 18f, maxWidth = teamText)
                 }
-                TeamWatermarkImage(teamId, GlanceModifier.width(logo.dp).height(logo.dp))
-            }
-            Box(
-                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-                contentAlignment = Alignment.BottomEnd
-            ) {
-                TeamCarImage(constructorId = teamId, modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp))
+                CarOverLogo(teamId, carWidth = carWidth, logo = logo, logoAlignment = Alignment.TopEnd)
             }
             if (state.offline) {
                 OfflineIndicator(state.offlineUpdated, Pal.Muted, 10, metrics.dim(12f).toInt().coerceAtLeast(8))

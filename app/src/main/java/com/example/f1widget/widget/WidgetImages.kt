@@ -220,16 +220,32 @@ fun WatermarkBackdrop(
     height: Dp,
     alignment: Alignment = Alignment.CenterEnd,
     startInset: Dp = 0.dp,
-    endInset: Dp = 0.dp
+    endInset: Dp = 0.dp,
+    topInset: Dp = 0.dp
 ) {
     if (teamWatermarkRes(constructorId) == null) return
     Box(
-        modifier = GlanceModifier.fillMaxSize().padding(start = startInset, end = endInset),
+        modifier = GlanceModifier.fillMaxSize().padding(start = startInset, top = topInset, end = endInset),
         contentAlignment = alignment
     ) {
         TeamWatermarkImage(
             constructorId = constructorId,
             modifier = GlanceModifier.width(width).height(height)
         )
+    }
+}
+
+/** A car overlapping the lower half of its team logo, like a helmet over the driver widget logo. */
+@Composable
+fun CarOverLogo(constructorId: String?, carWidth: Float, logo: Float, logoAlignment: Alignment = Alignment.TopCenter) {
+    val carHeight = carWidth / 4.44f
+    val height = logo + carHeight * 0.3f
+    Box(modifier = GlanceModifier.width(carWidth.dp).height(height.dp)) {
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = logoAlignment) {
+            TeamWatermarkImage(constructorId, GlanceModifier.width(logo.dp).height(logo.dp))
+        }
+        Box(modifier = GlanceModifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            TeamCarImage(constructorId = constructorId, modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp))
+        }
     }
 }

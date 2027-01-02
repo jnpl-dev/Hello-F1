@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -33,30 +36,34 @@ class RaceCountdownWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val next = nextRaceSession(snapshot.races, now)
-        val remaining = next?.let { formatCountdown(now, it.session.start) }
-        val live = next != null && !next.session.start.isAfter(now)
-        val today = LocalDate.now()
-        val weekend = nextWeekend(snapshot.calendar, today)
-
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                next != null -> CountdownCard(next, remaining, live, state, shape)
-                weekend != null -> DaysCard(weekend, today, state, shape)
-                else -> EmptyDataCard(
-                    label = "NEXT RACE",
-                    title = "Date to be announced",
-                    message = "No upcoming race in the calendar.",
-                    state = state,
-                    shape = shape
-                )
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val next = nextRaceSession(snapshot.races, now)
+            val remaining = next?.let { formatCountdown(now, it.session.start) }
+            val live = next != null && !next.session.start.isAfter(now)
+            val today = LocalDate.now()
+            val weekend = nextWeekend(snapshot.calendar, today)
+
+            TapTarget(context, AppTab.HOME) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    next != null -> WithTrack(next.race) { CountdownCard(next, remaining, live, state, shape) }
+                    weekend != null -> WithTrack(weekend) { DaysCard(weekend, today, state, shape) }
+                    else -> EmptyDataCard(
+                        label = "NEXT RACE",
+                        title = "Date to be announced",
+                        message = "No upcoming race in the calendar.",
+                        state = state,
+                        shape = shape
+                    )
+                }
             }
         }
     }

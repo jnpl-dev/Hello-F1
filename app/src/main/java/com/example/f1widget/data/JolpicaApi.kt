@@ -16,6 +16,8 @@ class JolpicaApi(
     private val client: OkHttpClient = OkHttpClient(),
     private val baseUrl: String = BASE_URL
 ) {
+    suspend fun fetchSeason(year: Int): String = fetch("$year.json")
+
     suspend fun fetchRaces(): String = fetch("current/next.json")
 
     suspend fun fetchDriverStandings(): String = fetch("current/driverstandings.json")

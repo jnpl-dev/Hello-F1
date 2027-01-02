@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -39,22 +42,26 @@ class QualifyingGridWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val race = snapshot.qualifyingRace
-        val grid = gridResults(race)
-        val favId = snapshot.favouriteDriverId
-        val raceStart = race?.let(::raceStartOf)
-        val qualiStart = race?.let(::qualifyingStartOf)
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                race == null || grid.isEmpty() -> QualifyingPending(race, nextWeekend(snapshot.calendar, LocalDate.now()).takeIf { race == null }, qualiStart, state, shape)
-                else -> QualifyingGrid(race, grid, favId, raceStart, state, shape)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val race = snapshot.qualifyingRace
+            val grid = gridResults(race)
+            val favId = snapshot.favouriteDriverId
+            val raceStart = race?.let(::raceStartOf)
+            val qualiStart = race?.let(::qualifyingStartOf)
+            TapTarget(context, AppTab.HOME) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    race == null || grid.isEmpty() -> QualifyingPending(race, nextWeekend(snapshot.calendar, LocalDate.now()).takeIf { race == null }, qualiStart, state, shape)
+                    else -> QualifyingGrid(race, grid, favId, raceStart, state, shape)
+                }
             }
         }
     }

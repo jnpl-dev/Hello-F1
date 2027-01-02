@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -27,26 +30,30 @@ class LeaderWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val next = nextRaceSession(snapshot.races, now)
-        val leader = snapshot.driverStandings.firstOrNull()
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                leader == null -> EmptyDataCard(
-                    label = "LEADER",
-                    title = "Standings unavailable",
-                    message = "No drivers' championship standings in the latest data.",
-                    state = state,
-                    shape = shape
-                )
-                isFinalStandings(next, snapshot.standingsSeason) -> ChampionCard(leader, state)
-                else -> LeaderCard(leader, state)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val next = nextRaceSession(snapshot.races, now)
+            val leader = snapshot.driverStandings.firstOrNull()
+            TapTarget(context, AppTab.STANDINGS) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    leader == null -> EmptyDataCard(
+                        label = "LEADER",
+                        title = "Standings unavailable",
+                        message = "No drivers' championship standings in the latest data.",
+                        state = state,
+                        shape = shape
+                    )
+                    isFinalStandings(next, snapshot.standingsSeason) -> ChampionCard(leader, state)
+                    else -> LeaderCard(leader, state)
+                }
             }
         }
     }

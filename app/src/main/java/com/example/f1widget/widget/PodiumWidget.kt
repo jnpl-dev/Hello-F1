@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -41,26 +44,30 @@ class PodiumWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val lastRace = snapshot.lastRace
-        val podium = podiumResults(lastRace)
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                lastRace == null || podium.isEmpty() -> EmptyDataCard(
-                    label = "LAST RACE",
-                    title = "No race results yet",
-                    message = "Results appear after the chequered flag.",
-                    state = state,
-                    shape = shape
-                )
-                shape.short || shape.narrow -> PodiumWinnerCard(lastRace, podium.first(), state)
-                else -> PodiumBarsCard(lastRace, podium, state)
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val lastRace = snapshot.lastRace
+            val podium = podiumResults(lastRace)
+            TapTarget(context, AppTab.STANDINGS) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    lastRace == null || podium.isEmpty() -> EmptyDataCard(
+                        label = "LAST RACE",
+                        title = "No race results yet",
+                        message = "Results appear after the chequered flag.",
+                        state = state,
+                        shape = shape
+                    )
+                    shape.short || shape.narrow -> PodiumWinnerCard(lastRace, podium.first(), state)
+                    else -> PodiumBarsCard(lastRace, podium, state)
+                }
             }
         }
     }
@@ -129,7 +136,7 @@ private fun PodiumWinnerCard(race: Race, winner: RaceResult, state: WidgetState)
                     ) {
                         F1Text(
                             text = "LATEST PODIUM",
-                            size = 11f,
+                            size = 15f,
                             color = Pal.Secondary,
                             bold = true,
                             italic = false,
@@ -277,7 +284,7 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
     val gap = metrics.dim(8f).toInt().coerceAtLeast(2)
     val barWidth = ((contentWidth - gap * 2f) / 3f).coerceAtLeast(30f)
     val barTextWidth = (barWidth * 0.86f).coerceAtLeast(20f)
-    val headerHeight = metrics.dim(18f)
+    val headerHeight = 30f
     val spacing = metrics.dim(4f)
     val remaining = (contentHeight - headerHeight - spacing).coerceAtLeast(40f)
     val compactBars = remaining < 110f
@@ -294,17 +301,17 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
             .padding(pad.dp)
     ) {
         Row(
-            modifier = GlanceModifier.fillMaxWidth().height(headerHeight.dp),
+            modifier = GlanceModifier.fillMaxWidth().height(headerHeight.dp).padding(start = 8.dp, top = 4.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             F1Text(
                 text = "LATEST PODIUM",
-                size = 11f,
+                size = 14f / metrics.scale,
                 color = Pal.Accent,
                 bold = true,
                 italic = false,
-                lineHeight = 17f,
-                maxWidth = contentWidth * 0.42f,
+                lineHeight = 22f / metrics.scale,
+                maxWidth = (contentWidth - 16f) * 0.52f,
                 maxLines = 1
             )
             if (state.offline) {
@@ -314,12 +321,12 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
             Spacer(GlanceModifier.defaultWeight())
             F1Text(
                 text = shortRaceName(race.raceName),
-                size = 12f,
+                size = 14f / metrics.scale,
                 color = Pal.Text,
                 bold = false,
                 italic = false,
-                lineHeight = 18f,
-                maxWidth = contentWidth * 0.54f,
+                lineHeight = 22f / metrics.scale,
+                maxWidth = (contentWidth - 16f) * 0.44f,
                 maxLines = 1
             )
         }

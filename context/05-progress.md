@@ -152,3 +152,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: Picker: descriptions plus previewLayout and plain-shape previewImage for all 11 widgets. vivo shows previewImage and descriptions, ignores previewLayout.
 
 - 2027-01-02: Widget changes: 'Formula 1 Driver/Team Standings' titles ('Final standings' only when season over, unchanged logic), podium defaults to 4x3 with bigger helmets, logos beside helmets/cars, My Grid driver start/end layout, full driver names. Verified on vivo for placed widgets.
+
+- 2027-01-02: Second widget round (podium header size/inset, logo top padding, car over logo in team standings and My Grid, circuit outlines from bacinger/f1-circuits), widgets now collect the cache live and open an app tab on tap. Note: app/src/main/res/inspos breaks a clean resource merge; build with it moved aside. Verified on vivo.

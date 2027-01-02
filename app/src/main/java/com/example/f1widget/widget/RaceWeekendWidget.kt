@@ -1,6 +1,9 @@
 package com.example.f1widget.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
@@ -31,29 +34,34 @@ class RaceWeekendWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val snapshot = Repository(context).snapshot()
-        if (!snapshot.hasCache) ensureRefreshScheduled(context)
-        val now = Instant.now()
-        val state = WidgetState(snapshot, now)
-        val next = nextRaceSession(snapshot.races, now)
-        val today = LocalDate.now()
-        val race = next?.race ?: nextWeekend(snapshot.calendar, today)
-        val pending = race?.takeIf { next == null }
-            ?.let { "${weekendCountdown(it, today).replaceFirstChar(Char::uppercase)} · Times to be announced" }
-
+        val repository = Repository(context)
+        val initial = repository.snapshot()
+        if (!initial.hasCache) ensureRefreshScheduled(context)
         provideContent {
-            val shape = shapeFor(LocalSize.current)
-            when {
-                state.loading -> LoadingForShape(shape)
-                state.error -> ErrorForShape(shape, state.errorNoConnection)
-                else -> Timetable(
-                    title = race?.let { shortRaceName(it.raceName) } ?: "Race weekend",
-                    rows = timetable(race),
-                    nextStart = next?.session?.start,
-                    pending = pending,
-                    state = state,
-                    shape = shape
-                )
+            val snapshot by repository.snapshots.collectAsState(initial)
+            val now = Instant.now()
+            val state = WidgetState(snapshot, now)
+            val next = nextRaceSession(snapshot.races, now)
+            val today = LocalDate.now()
+            val race = next?.race ?: nextWeekend(snapshot.calendar, today)
+            val pending = race?.takeIf { next == null }
+                ?.let { "${weekendCountdown(it, today).replaceFirstChar(Char::uppercase)} · Times to be announced" }
+
+            TapTarget(context, AppTab.HOME) {
+                val shape = shapeFor(LocalSize.current)
+                when {
+                    state.loading -> LoadingForShape(shape)
+                    state.error -> ErrorForShape(shape, state.errorNoConnection)
+                    else -> Timetable(
+                        title = race?.let { shortRaceName(it.raceName) } ?: "Race weekend",
+                        rows = timetable(race),
+                        nextStart = next?.session?.start,
+                        pending = pending,
+                        track = race?.let(::trackRes),
+                        state = state,
+                        shape = shape
+                    )
+                }
             }
         }
     }
@@ -68,6 +76,7 @@ private fun Timetable(
     rows: List<Pair<SessionType, Instant?>>,
     nextStart: Instant?,
     pending: String?,
+    track: Int?,
     state: WidgetState,
     shape: WidgetShape
 ) {
@@ -92,7 +101,12 @@ private fun Timetable(
             F1Text(pending ?: summary, 13f, Pal.Secondary, bold = false, italic = false, maxWidth = width, lineHeight = 18f)
         }
         shape.tall -> GradientCard(listOf(Pal.RedDeep, Pal.Bg), GradientDir.TO_B, padding = pad) {
-            F1Text(title, 24f, Pal.Text, maxWidth = width, maxLines = 2, lineHeight = 32f)
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = GlanceModifier.defaultWeight()) {
+                    F1Text(title, 24f, Pal.Text, maxWidth = width * 0.6f, maxLines = 2, lineHeight = 32f)
+                }
+                track?.let { TrackImage(it, width * 0.34f) }
+            }
             Spacer(GlanceModifier.defaultWeight())
             SessionRows(rows, nextStart, 18f, 10f, width)
             Spacer(GlanceModifier.defaultWeight())
@@ -111,6 +125,10 @@ private fun Timetable(
                 Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
                     F1Text(title, 20f, Pal.Text, maxWidth = width - right - 12f, maxLines = 2, lineHeight = 27f)
                     Spacer(GlanceModifier.defaultWeight())
+                    track?.let {
+                        TrackImage(it, minOf(width - right - 12f, metrics.innerHeight(10) * 0.5f))
+                        Spacer(GlanceModifier.defaultWeight())
+                    }
                     note(width - right - 12f)
                 }
                 Spacer(GlanceModifier.width(12.dp))
