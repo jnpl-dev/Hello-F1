@@ -6,5 +6,5 @@ bundled 2027 calendar, offline and off-season states.
 ## Open
 - [x] Race and qualifying reminder notifications with a setting
 - [x] Results for past rounds from the Calendar
-- [ ] Smaller release build (R8), installable over the debug build
+- [x] Smaller release build (R8), installable over the debug build
 - [ ] Check widgets with real 2027 data once the API publishes it
