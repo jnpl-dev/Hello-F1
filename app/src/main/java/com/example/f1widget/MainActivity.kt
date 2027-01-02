@@ -10,6 +10,19 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,6 +42,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +69,7 @@ import com.example.f1widget.ui.StandingsScreen
 import com.example.f1widget.ui.Surface
 import com.example.f1widget.ui.WidgetKind
 import com.example.f1widget.ui.WidgetsScreen
+import com.example.f1widget.ui.Wide
 import com.example.f1widget.widget.teamPalette
 import com.example.f1widget.widget.updateAllWidgets
 import com.example.f1widget.work.ensurePeriodicRefresh
@@ -89,9 +105,17 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             if (!repository.snapshots.first().hasCache) ensureRefreshScheduled(applicationContext)
         }
+        // Only a cold start from the launcher; widget taps go straight to their screen.
+        val splash = savedInstanceState == null && intent.data == null
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Background, surface = Surface)) {
-                App()
+                var showSplash by remember { mutableStateOf(splash) }
+                Box {
+                    App()
+                    AnimatedVisibility(showSplash, enter = EnterTransition.None, exit = fadeOut(tween(450))) {
+                        Splash { showSplash = false }
+                    }
+                }
             }
         }
     }
@@ -118,10 +142,18 @@ class MainActivity : ComponentActivity() {
                 ?.let { Color(teamPalette(it).primary) } ?: Accent
             Box(Modifier.weight(1f)) {
                 if (data != null) {
-                    when (tab) {
-                        AppTab.HOME -> HomeScreen(data, accent, now, status, ::refresh)
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            val forward = targetState.ordinal > initialState.ordinal
+                            (fadeIn(tween(260)) + slideInHorizontally(tween(260)) { if (forward) it / 8 else -it / 8 }) togetherWith
+                                fadeOut(tween(160))
+                        },
+                        label = "tab"
+                    ) { shown -> when (shown) {
+                        AppTab.HOME -> HomeScreen(data, accent, now, status, ::refresh) { tab = AppTab.FAVOURITES }
                         AppTab.STANDINGS, AppTab.TEAM_STANDINGS ->
-                            StandingsScreen(data, accent, now, tab == AppTab.TEAM_STANDINGS) {
+                            StandingsScreen(data, accent, now, shown == AppTab.TEAM_STANDINGS) {
                                 tab = if (it) AppTab.TEAM_STANDINGS else AppTab.STANDINGS
                             }
                         AppTab.CALENDAR -> CalendarScreen(data, accent)
@@ -133,7 +165,7 @@ class MainActivity : ComponentActivity() {
                             on24Hour = { save { repository.setUse24Hour(it) } }
                         )
                         AppTab.WIDGETS -> WidgetsScreen(data, accent, widgetNote, ::addWidget)
-                    }
+                    } }
                 }
             }
             NavBar(accent)
@@ -145,10 +177,13 @@ class MainActivity : ComponentActivity() {
         Row(Modifier.padding(8.dp).clip(RoundedCornerShape(24.dp)).background(Surface).padding(6.dp)) {
             NavItems.forEach { (item, title, path) ->
                 val active = tab == item || (item == AppTab.STANDINGS && tab == AppTab.TEAM_STANDINGS)
-                val color = if (active) accent else Muted
+                val color by animateColorAsState(if (active) accent else Muted, label = "nav")
+                val highlight by animateColorAsState(
+                    if (active) accent.copy(alpha = 0.18f) else Color.Transparent, label = "highlight"
+                )
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                        .background(if (active) accent.copy(alpha = 0.18f) else Color.Transparent)
+                        .background(highlight)
                         .clickable { tab = item }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -162,6 +197,39 @@ class MainActivity : ComponentActivity() {
                     Label(title, 9, color, maxLines = 1)
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun Splash(onDone: () -> Unit) {
+        val logo = remember { Animatable(0f) }
+        val subtitle = remember { Animatable(0f) }
+        LaunchedEffect(Unit) {
+            logo.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
+            subtitle.animateTo(1f, tween(350))
+            delay(500)
+            onDone()
+        }
+        Column(
+            Modifier.fillMaxSize().background(Background).clickable(onClick = onDone),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Label(
+                "P1", 72, Accent, heading = true, family = Wide,
+                modifier = Modifier.graphicsLayer {
+                    alpha = logo.value.coerceIn(0f, 1f)
+                    scaleX = 0.6f + 0.4f * logo.value
+                    scaleY = 0.6f + 0.4f * logo.value
+                }
+            )
+            Label(
+                "Your Formula race companion", 14, Muted,
+                modifier = Modifier.graphicsLayer {
+                    alpha = subtitle.value
+                    translationY = (1f - subtitle.value) * 40f
+                }
+            )
         }
     }
 

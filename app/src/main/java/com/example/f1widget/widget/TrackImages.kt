@@ -66,12 +66,12 @@ fun WithTrack(race: Race, card: @Composable () -> Unit) {
     val metrics = widgetMetrics()
     Box(modifier = GlanceModifier.fillMaxSize()) {
         card()
-        if (res != null && !metrics.narrow) {
+        if (res != null && metrics.width >= 200f) {
             Box(
                 modifier = GlanceModifier.fillMaxSize().padding(end = 16.dp),
                 contentAlignment = Alignment.CenterEnd
             ) {
-                TrackImage(res, minOf(metrics.innerHeight(12) * 0.85f, metrics.innerWidth(12) * 0.4f))
+                TrackImage(res, minOf(metrics.innerHeight(12) * 0.85f, metrics.innerWidth(12) * 0.4f).coerceIn(56f, 130f))
             }
         }
     }

@@ -1,5 +1,9 @@
 package com.example.f1widget.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -87,14 +94,25 @@ fun Card(
     var box = modifier.fillMaxWidth().clip(shape)
     box = if (tint != null) box.background(Brush.linearGradient(listOf(tint, Surface))) else box.background(Surface)
     if (selected != null) box = box.border(2.dp, selected, shape)
-    if (onClick != null) box = box.clickable(onClick = onClick)
+    if (onClick != null) {
+        val source = remember { MutableInteractionSource() }
+        val pressed by source.collectIsPressedAsState()
+        val scale by animateFloatAsState(if (pressed) 0.96f else 1f, label = "press")
+        box = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.then(box)
+            .clickable(source, LocalIndication.current, onClick = onClick)
+    }
     Column(box.padding(horizontal = padding, vertical = padding * 0.75f), content = content)
 }
 
 @Composable
 fun Pill(text: String, color: Color = Accent, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.94f else 1f, label = "press")
     Box(
-        modifier.clip(RoundedCornerShape(50)).background(color).clickable(onClick = onClick)
+        modifier.graphicsLayer { scaleX = scale; scaleY = scale }
+            .clip(RoundedCornerShape(50)).background(color)
+            .clickable(source, LocalIndication.current, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {

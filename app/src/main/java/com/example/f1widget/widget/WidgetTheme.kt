@@ -58,7 +58,8 @@ data class WidgetShape(val narrow: Boolean, val short: Boolean, val tall: Boolea
 
 data class WidgetMetrics(val width: Float, val height: Float) {
     val valid: Boolean = width > 0f && height > 0f
-    val narrow: Boolean = width < 260f
+    // Below about three launcher columns; higher hides pictures after a slight resize.
+    val narrow: Boolean = width < 220f
     val short: Boolean = height < 90f
     val tall: Boolean = height >= 160f
 

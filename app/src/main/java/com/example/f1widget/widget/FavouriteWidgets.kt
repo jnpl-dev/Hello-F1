@@ -371,7 +371,7 @@ private fun DriverSquare(
     val pad = 10
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
-    val helmet = minOf(contentWidth * 0.60f, contentHeight * 0.48f).coerceAtLeast(26f)
+    val helmet = minOf(contentWidth * 0.60f, contentHeight * 0.48f).coerceIn(56f, 120f)
     val gap = metrics.dim(4f)
     val numberWidth = contentWidth * 0.30f
     val icon = metrics.dim(11f).coerceAtLeast(7f)
@@ -478,7 +478,7 @@ private fun DriverWide(
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
     val gap = metrics.dim(8f)
-    val helmet = minOf(contentHeight * 0.88f, contentWidth * 0.30f).coerceAtLeast(30f)
+    val helmet = minOf(contentHeight * 0.88f, contentWidth * 0.34f).coerceIn(64f, 124f)
     val leftWidth = (contentWidth - helmet - gap).coerceAtLeast(40f)
     val icon = metrics.dim(11f).coerceAtLeast(7f)
     val iconReserve = if (state.offline) icon + metrics.dim(4f) else 0f
@@ -569,7 +569,7 @@ private fun DriverTall(
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
     val compact = contentHeight < 170f
-    val helmet = minOf(contentWidth * 0.76f, contentHeight * 0.32f).coerceAtLeast(36f)
+    val helmet = minOf(contentWidth * 0.76f, contentHeight * 0.32f).coerceIn(64f, 140f)
     val icon = metrics.dim(11f).coerceAtLeast(7f)
     val labelWidth = (contentWidth - if (state.offline) icon * 2f else 0f).coerceAtLeast(24f)
     HeroCard(
@@ -661,7 +661,7 @@ private fun DriverBoard(
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
     val gap = metrics.dim(8f)
-    val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.40f).coerceAtLeast(48f)
+    val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.40f).coerceIn(64f, 140f)
     val leftWidth = (contentWidth - helmet - gap).coerceAtLeast(60f)
     val icon = metrics.dim(12f).coerceAtLeast(8f)
     val tileGap = metrics.dim(8f)
@@ -991,7 +991,8 @@ private fun TeamWide(
     val iconReserve = if (state.offline) icon + metrics.dim(4f) else 0f
     val pointsWidth = contentWidth * 0.32f
     val nameWidth = (contentWidth - pointsWidth - iconReserve - metrics.dim(6f)).coerceAtLeast(30f)
-    val carWidth = minOf(contentWidth * 0.88f, contentHeight * 0.56f * 4.44f).coerceAtLeast(48f)
+    val carWidth = minOf(contentWidth * 0.88f, contentHeight * 0.56f * 4.44f)
+        .coerceIn(minOf(190f, contentWidth), 300f)
     val carHeight = (carWidth / 4.44f).coerceAtLeast(12f)
     val driversLine = drivers.take(2).joinToString("  ·  ") { "${it.driver.familyName} ${it.points}" }
         .ifEmpty { "No drivers listed" }
@@ -1175,7 +1176,8 @@ private fun TeamBoard(
     val iconReserve = if (state.offline) icon + metrics.dim(4f) else 0f
     val rankWidth = contentWidth * 0.32f
     val nameWidth = (contentWidth - rankWidth - iconReserve - metrics.dim(6f)).coerceAtLeast(30f)
-    val carWidth = minOf(contentWidth * 0.98f, contentHeight * 0.46f * 4.44f).coerceAtLeast(48f)
+    val carWidth = minOf(contentWidth * 0.98f, contentHeight * 0.46f * 4.44f)
+        .coerceIn(minOf(150f, contentWidth), 320f)
     val carHeight = (carWidth / 4.44f).coerceAtLeast(12f)
     val tileGap = metrics.dim(8f)
     val tileWidth = ((contentWidth - tileGap) / 2f).coerceAtLeast(30f)

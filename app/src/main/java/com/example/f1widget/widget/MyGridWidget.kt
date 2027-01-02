@@ -426,22 +426,25 @@ private fun MyGridBoard(
     val pad = metrics.dim(12f).toInt().coerceAtLeast(6)
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
-    val half = ((contentHeight - metrics.dim(18f)) / 2f).coerceAtLeast(40f)
-    val helmet = minOf(half * 0.94f, contentWidth * 0.4f).coerceAtLeast(28f)
-    val helmetUnit = helmet * 1.45f
-    val driverText = (contentWidth - helmetUnit - metrics.dim(4f)).coerceAtLeast(40f)
-    val carWidth = minOf(contentWidth * 0.68f, half * 3.2f).coerceAtLeast(48f)
-    val logo = (half * 0.72f).coerceAtLeast(20f)
-    val teamText = (contentWidth - carWidth - metrics.dim(4f)).coerceAtLeast(56f)
+    val half = ((contentHeight - 14f) / 2f).coerceAtLeast(40f)
+    val helmet = minOf(half * 0.98f, contentWidth * 0.36f).coerceIn(56f, 115f)
+    val helmetUnit = helmet * 1.4f
+    val inset = 10f
+    val driverText = (contentWidth - helmetUnit - inset).coerceAtLeast(60f)
+    val carWidth = minOf(contentWidth * 0.6f, half * 3.2f).coerceIn(minOf(140f, contentWidth), 260f)
+    val logo = (half * 0.72f).coerceIn(36f, 90f)
+    val teamText = (contentWidth - carWidth - inset).coerceAtLeast(96f)
     val driverTeamId = driver.currentConstructor?.constructorId
     val teamId = team.constructor.constructorId
+    // The tall-widget text scale would make these unreadably small, so cancel it.
+    val px = 1f / metrics.scale
     HeroCard(
         colors = listOf(driverPal.deep, Pal.Bg, teamPal.deep),
         dir = GradientDir.TO_B
     ) {
         Column(modifier = GlanceModifier.fillMaxSize().padding(pad.dp)) {
             Box(modifier = GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                F1Text("MY GRID", 11f, Pal.Muted, bold = true, italic = false, maxWidth = contentWidth, maxLines = 1)
+                F1Text("MY GRID", 11f * px, Pal.Muted, italic = false, lineHeight = 14f * px, maxWidth = contentWidth)
             }
             Row(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
@@ -456,23 +459,22 @@ private fun MyGridBoard(
                     }
                 }
                 Column(
-                    modifier = GlanceModifier.defaultWeight(),
+                    modifier = GlanceModifier.defaultWeight().padding(end = inset.dp),
                     horizontalAlignment = Alignment.End
                 ) {
-                    F1Text("MY DRIVER · $driverRank", 11f, driverPal.tint, italic = false, maxWidth = driverText)
-                    F1Text(driverName(driver.driver), 22f, Pal.Text, lineHeight = 26f, maxWidth = driverText, maxLines = 2)
-                    F1Text(number, 28f, Pal.Text, lineHeight = 32f, maxWidth = driverText)
-                    F1Text("${driver.points} pts", 13f, Pal.Secondary, italic = false, lineHeight = 18f, maxWidth = driverText)
+                    F1Text("MY DRIVER · $driverRank", 11f * px, driverPal.tint, italic = false, lineHeight = 14f * px, maxWidth = driverText)
+                    F1Text(driverName(driver.driver), 19f * px, Pal.Text, lineHeight = 23f * px, maxWidth = driverText)
+                    F1Text("$number · ${driver.points} pts", 15f * px, Pal.Secondary, italic = false, lineHeight = 19f * px, maxWidth = driverText)
                 }
             }
             Row(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                 verticalAlignment = Alignment.Bottom
             ) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    F1Text("MY TEAM · $teamRank", 11f, teamPal.tint, italic = false, maxWidth = teamText)
-                    F1Text(team.constructor.name, 22f, Pal.Text, lineHeight = 26f, maxWidth = teamText, maxLines = 2)
-                    F1Text("${team.points} pts", 13f, Pal.Secondary, italic = false, lineHeight = 18f, maxWidth = teamText)
+                Column(modifier = GlanceModifier.defaultWeight().padding(start = inset.dp, bottom = 10.dp)) {
+                    F1Text("MY TEAM · $teamRank", 11f * px, teamPal.tint, italic = false, lineHeight = 14f * px, maxWidth = teamText)
+                    F1Text(team.constructor.name, 19f * px, Pal.Text, lineHeight = 23f * px, maxWidth = teamText)
+                    F1Text("${team.points} pts", 15f * px, Pal.Secondary, italic = false, lineHeight = 19f * px, maxWidth = teamText)
                 }
                 CarOverLogo(teamId, carWidth = carWidth, logo = logo, logoAlignment = Alignment.TopEnd)
             }

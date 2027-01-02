@@ -69,7 +69,7 @@ private fun LeaderCard(leader: DriverStanding, state: WidgetState) {
     val contentHeight = metrics.innerHeight(pad)
     val gap = metrics.dim(6f)
     val textWidth = (contentWidth * 0.48f).coerceAtLeast(34f)
-    val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.62f).coerceAtLeast(34f)
+    val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.62f).coerceIn(60f, 130f)
     val icon = metrics.dim(11f).toInt().coerceAtLeast(8)
     val iconGap = metrics.dim(4f).toInt().coerceAtLeast(2)
     HeroCard(
@@ -161,7 +161,7 @@ private fun ChampionCard(leader: DriverStanding, state: WidgetState) {
     val contentHeight = metrics.innerHeight(pad)
     val gap = metrics.dim(6f)
     val textWidth = (contentWidth * 0.5f).coerceAtLeast(34f)
-    val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.66f).coerceAtLeast(36f)
+    val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.66f).coerceIn(60f, 130f)
     val icon = metrics.dim(11f).toInt().coerceAtLeast(8)
     val iconGap = metrics.dim(4f).toInt().coerceAtLeast(2)
     HeroCard(

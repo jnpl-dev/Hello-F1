@@ -156,7 +156,7 @@ private fun StandingsCard(
             !isDrivers -> 0.52f
             else -> 0.32f
         }
-        (contentWidth * fraction).coerceAtLeast(56f)
+        (contentWidth * fraction).coerceIn(84f, 200f)
     } else {
         0f
     }

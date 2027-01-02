@@ -288,7 +288,7 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
     val spacing = metrics.dim(4f)
     val remaining = (contentHeight - headerHeight - spacing).coerceAtLeast(40f)
     val compactBars = remaining < 110f
-    val helmetHeight = (remaining * 0.5f).coerceIn(22f, minOf(110f, barWidth).coerceAtLeast(22f))
+    val helmetHeight = (remaining * 0.5f).coerceIn(40f, minOf(110f, barWidth).coerceAtLeast(40f))
     val barMaxHeight = (remaining - helmetHeight - metrics.dim(2f)).coerceAtLeast(24f)
     val p1BarHeight = barMaxHeight
     val p2BarHeight = barMaxHeight * 0.9f

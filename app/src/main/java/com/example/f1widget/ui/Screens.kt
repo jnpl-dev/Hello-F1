@@ -49,6 +49,7 @@ import com.example.f1widget.domain.formatCountdown
 import com.example.f1widget.domain.formatDayTime
 import com.example.f1widget.domain.scheduleFor
 import com.example.f1widget.domain.shortRaceName
+import com.example.f1widget.domain.winsText
 import com.example.f1widget.widget.constructorStandingPosition
 import com.example.f1widget.widget.driverStandingPosition
 import com.example.f1widget.widget.helmetRes
@@ -118,7 +119,8 @@ fun HomeScreen(
     accent: Color,
     now: Instant,
     status: String?,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onFavourites: () -> Unit
 ) = Screen {
     val next = nextRaceSession(snapshot.races, now)
     val today = LocalDate.now()
@@ -134,6 +136,7 @@ fun HomeScreen(
     }
     if (race == null) {
         item { Empty(snapshot, "upcoming race") }
+        item { FavouriteStatus(snapshot, accent, onFavourites) }
         return@Screen
     }
     item {
@@ -180,6 +183,45 @@ fun HomeScreen(
                         Label(formatDayTime(it.start), 14, color)
                     }
                 }
+            }
+        }
+    }
+    item { FavouriteStatus(snapshot, accent, onFavourites) }
+}
+
+@Composable
+private fun FavouriteStatus(snapshot: WidgetSnapshot, accent: Color, onClick: () -> Unit) {
+    val driver = snapshot.driverStandings.firstOrNull { it.driver.driverId == snapshot.favouriteDriverId }
+    val team = snapshot.constructorStandings.firstOrNull {
+        it.constructor.constructorId == snapshot.favouriteConstructorId
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (driver == null && team == null) {
+            Card(corner = 16.dp, onClick = onClick) {
+                Label("Pick your favourites", 16, heading = true)
+                Label("See your driver and team here.", 12, Muted)
+            }
+        }
+        driver?.let {
+            val id = it.driver.driverId
+            Card(tint = teamColor(it.currentConstructor?.constructorId).copy(alpha = 0.5f), onClick = onClick) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Label("My driver", 11, Muted)
+                        Label(driverName(it.driver), 20, heading = true)
+                        Label("P${driverStandingPosition(it)} · ${it.points} pts · ${winsText(it.wins)}", 13)
+                    }
+                    Asset(helmetRes(id), Modifier.size(84.dp))
+                }
+            }
+        }
+        team?.let {
+            val id = it.constructor.constructorId
+            Card(tint = teamColor(id).copy(alpha = 0.5f), onClick = onClick) {
+                Label("My team", 11, Muted)
+                Label(it.constructor.name, 20, heading = true)
+                Label("P${constructorStandingPosition(it)} · ${it.points} pts · ${winsText(it.wins)}", 13)
+                Asset(teamCarRes(id), Modifier.fillMaxWidth().height(52.dp))
             }
         }
     }
