@@ -79,5 +79,20 @@ fun dayWeatherFor(
     date: LocalDate
 ): DayWeather? = dailyWeather(snapshotWeather, date)
 
+private val DefaultSessions = listOf(
+    SessionType.FIRST_PRACTICE,
+    SessionType.SECOND_PRACTICE,
+    SessionType.THIRD_PRACTICE,
+    SessionType.QUALIFYING,
+    SessionType.RACE
+)
+
+/** Session rows for a weekend; a null time means it is not known yet. */
+fun timetable(race: Race?): List<Pair<SessionType, Instant?>> {
+    val timed = race?.let(::scheduleFor).orEmpty()
+    if (timed.any { it.type != SessionType.RACE }) return timed.map { it.type to it.start }
+    return DefaultSessions.map { type -> type to timed.firstOrNull { it.type == type }?.start }
+}
+
 fun sessionByType(race: Race, type: SessionType): ScheduledSession? =
     scheduleFor(race).firstOrNull { it.type == type }

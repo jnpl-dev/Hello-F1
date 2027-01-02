@@ -138,3 +138,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - Open issues: `LeaderReceiver` and `RaceWeekendReceiver` remain unplaced, so those widgets and other unplaced variants are compile-verified only. `OffSeasonWide`/`OffSeasonTall` still use `DarkCard`/`GradientCard` without watermarks; optional watermark-opacity and Weather consistency passes not applied. Changes are not committed/pushed; `opencode.json` and `app/src/main/res/assets/` remain untouched.
 
 - 2027-01-02: Refresh: sources fetched independently; off-season 404 is not a failure; empty standings/results never replace cache. Build and unit tests pass.
+
+- 2027-01-02: One job per widget: Race Countdown shows only the next race (champion card removed); Race Weekend shows only the session timetable (dashes when unknown). Build and unit tests pass.

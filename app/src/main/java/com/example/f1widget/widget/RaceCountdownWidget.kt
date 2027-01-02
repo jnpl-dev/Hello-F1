@@ -17,10 +17,8 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.width
 import com.example.f1widget.R
 import com.example.f1widget.data.Repository
-import com.example.f1widget.domain.driverName
 import com.example.f1widget.domain.formatCountdown
 import com.example.f1widget.domain.formatDayTime
 import com.example.f1widget.domain.sessionFullLabel
@@ -40,7 +38,6 @@ class RaceCountdownWidget : GlanceAppWidget() {
         val next = nextRaceSession(snapshot.races, now)
         val remaining = next?.let { formatCountdown(now, it.session.start) }
         val live = next != null && !next.session.start.isAfter(now)
-        val champion = snapshot.driverStandings.firstOrNull()
 
         provideContent {
             val shape = shapeFor(LocalSize.current)
@@ -48,7 +45,13 @@ class RaceCountdownWidget : GlanceAppWidget() {
                 state.loading -> LoadingForShape(shape)
                 state.error -> ErrorForShape(shape, state.errorNoConnection)
                 next != null -> CountdownCard(next, remaining, live, state, shape)
-                else -> OffSeasonCountdown(champion, state, shape)
+                else -> EmptyDataCard(
+                    label = "NEXT RACE",
+                    title = "Date to be announced",
+                    message = "No upcoming race in the calendar.",
+                    state = state,
+                    shape = shape
+                )
             }
         }
     }
@@ -184,126 +187,3 @@ private fun CountdownCard(
         }
     }
 }
-
-@Composable
-private fun OffSeasonCountdown(
-    champion: com.example.f1widget.data.DriverStanding?,
-    state: WidgetState,
-    shape: WidgetShape
-) {
-    val metrics = widgetMetrics()
-    val driver = champion?.driver
-    val constructorId = champion?.constructors?.firstOrNull()?.constructorId
-    val palette = driverPalette(driver?.driverId, constructorId)
-    if (shape.short) {
-        val pad = metrics.dim(10f).toInt().coerceAtLeast(6)
-        val contentWidth = metrics.innerWidth(pad)
-        val contentHeight = metrics.innerHeight(pad)
-        val helmet = minOf(contentWidth * 0.20f, contentHeight * 0.95f).coerceAtLeast(24f)
-        val icon = metrics.dim(10f).toInt().coerceAtLeast(7)
-        val iconGap = metrics.dim(4f).toInt().coerceAtLeast(2)
-        val textWidth = (contentWidth - helmet - metrics.dim(4f)).coerceAtLeast(28f)
-        HeroCard(
-            colors = listOf(heroColor(palette), palette.deep),
-            dir = GradientDir.TO_BR
-        ) {
-            WatermarkBackdrop(
-                constructorId = constructorId,
-                width = (contentWidth * 0.5f).dp,
-                height = (contentHeight * 0.95f).dp,
-                alignment = Alignment.CenterEnd
-            )
-            Row(
-                modifier = GlanceModifier.fillMaxSize().padding(pad.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    F1Text("SEASON OVER", 10f, palette.tint, bold = true, italic = false, lineHeight = 14f, maxWidth = textWidth, maxLines = 1)
-                    F1Text(
-                        driver?.familyName ?: "—",
-                        20f,
-                        Pal.Text,
-                        lineHeight = 24f,
-                        maxWidth = textWidth,
-                        maxLines = 1
-                    )
-                }
-                if (state.offline) {
-                    Spacer(GlanceModifier.width(metrics.dim(4f).dp))
-                    WidgetIcon(WIcon.CLOUD_OFF, icon.dp, Pal.Secondary)
-                    Spacer(GlanceModifier.width(iconGap.dp))
-                } else {
-                    Spacer(GlanceModifier.width(metrics.dim(4f).dp))
-                }
-                DriverHelmetImage(
-                    driverId = driver?.driverId,
-                    size = helmet.dp,
-                    fallbackLabel = "DRV"
-                )
-            }
-        }
-    } else {
-        val pad = metrics.dim(12f).toInt().coerceAtLeast(8)
-        val contentWidth = metrics.innerWidth(pad)
-        val contentHeight = metrics.innerHeight(pad)
-        val helmet = minOf(contentWidth * 0.42f, contentHeight * 0.66f).coerceAtLeast(36f)
-        val gap = metrics.dim(6f).coerceAtLeast(2f)
-        val textWidth = (contentWidth - helmet - gap).coerceAtLeast(34f)
-        val icon = metrics.dim(12f).toInt().coerceAtLeast(8)
-        val iconGap = metrics.dim(4f).toInt().coerceAtLeast(2)
-        HeroCard(
-            colors = listOf(heroColor(palette), Pal.Bg),
-            dir = GradientDir.TO_BR
-        ) {
-            WatermarkBackdrop(
-                constructorId = constructorId,
-                width = (contentWidth * 0.95f).dp,
-                height = (contentHeight * 0.95f).dp,
-                alignment = Alignment.CenterEnd
-            )
-            Column(
-                modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
-            ) {
-                F1Text("SEASON OVER", 10f, Pal.Secondary, bold = true, italic = false, lineHeight = 14f, maxWidth = contentWidth, maxLines = 1)
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = GlanceModifier.defaultWeight()) {
-                        F1Text("CHAMPION", 10f, palette.tint, bold = true, italic = false, lineHeight = 14f, maxWidth = textWidth, maxLines = 1)
-                        Spacer(GlanceModifier.height(metrics.dim(2f).dp))
-                        F1Text(
-                            text = driver?.let(::driverName) ?: "—",
-                            size = 24f,
-                            color = Pal.Text,
-                            lineHeight = 26f,
-                            maxWidth = textWidth,
-                            maxLines = 1
-                        )
-                        Spacer(GlanceModifier.height(metrics.dim(2f).dp))
-                        F1Text("${champion?.points ?: "0"} pts", 12f, Pal.Secondary, bold = false, italic = false, lineHeight = 16f, maxWidth = textWidth, maxLines = 1)
-                    }
-                    Spacer(GlanceModifier.width(gap.dp))
-                    DriverHelmetImage(
-                        driverId = driver?.driverId,
-                        size = helmet.dp,
-                        fallbackLabel = "DRV"
-                    )
-                }
-                if (state.offline) {
-                    OfflineIndicator(
-                        state.offlineUpdated,
-                        Pal.Muted,
-                        10,
-                        icon,
-                        maxWidth = (contentWidth - icon - iconGap).coerceAtLeast(20f)
-                    )
-                } else {
-                    F1Text("Next race date TBA", 11f, Pal.Muted, bold = false, italic = false, lineHeight = 16f, maxWidth = contentWidth, maxLines = 2)
-                }
-            }
-        }
-    }
-}
-
-

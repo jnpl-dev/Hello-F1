@@ -25,6 +25,13 @@ class WidgetDataTest {
     private val charles = Driver(driverId = "lec", code = "LEC", givenName = "Charles", familyName = "Leclerc")
 
     @Test
+    fun timetableDashesUnknownSessions() {
+        val rows = timetable(null)
+        assertEquals(5, rows.size)
+        assertEquals(true, rows.all { it.second == null })
+    }
+
+    @Test
     fun rankLabelFormatsNumericPositions() {
         assertEquals("P1", rankLabel("1"))
         assertEquals("P12", rankLabel("12"))
