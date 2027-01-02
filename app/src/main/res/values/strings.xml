@@ -12,4 +12,15 @@
     <string name="widget_qualifying">Formula Starting Grid</string>
     <string name="widget_weather">Formula Race Weather</string>
     <string name="widget_my_grid">Formula My Grid</string>
+    <string name="widget_race_countdown_description">Countdown to the next race.</string>
+    <string name="widget_race_weekend_description">Session times for the race weekend.</string>
+    <string name="widget_drivers_description">Drivers\' championship table.</string>
+    <string name="widget_teams_description">Teams\' championship table.</string>
+    <string name="widget_leader_description">The driver at the top of the championship.</string>
+    <string name="widget_podium_description">Top three from the latest race.</string>
+    <string name="widget_favourite_driver_description">Your favourite driver\'s position and points.</string>
+    <string name="widget_favourite_team_description">Your favourite team\'s position and points.</string>
+    <string name="widget_qualifying_description">Starting grid after qualifying.</string>
+    <string name="widget_weather_description">Forecast for the race weekend.</string>
+    <string name="widget_my_grid_description">Your favourite driver and team together.</string>
 </resources>

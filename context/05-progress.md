@@ -148,3 +148,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: Rename: widgets and app show 'Formula', launcher icon 'P1', teams 'RB'/'Haas'. Package, applicationId, User-Agent and URLs unchanged.
 
 - 2027-01-02: Caption under placed widgets: not hideable from the app. vivo caches it at placement (blanking the application label and bumping versionCode did not change it); the picker uses the launcher label 'P1'.
+
+- 2027-01-02: Picker: descriptions plus previewLayout and plain-shape previewImage for all 11 widgets. vivo shows previewImage and descriptions, ignores previewLayout.

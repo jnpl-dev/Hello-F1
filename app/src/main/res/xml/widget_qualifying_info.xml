@@ -5,4 +5,7 @@
     android:resizeMode="vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:description="@string/widget_qualifying_description"
+    android:previewImage="@drawable/previewimg_qualifying"
+    android:previewLayout="@layout/preview_qualifying"
     android:widgetCategory="home_screen" />

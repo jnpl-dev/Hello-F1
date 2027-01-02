@@ -5,4 +5,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:description="@string/widget_favourite_team_description"
+    android:previewImage="@drawable/previewimg_favourite_team"
+    android:previewLayout="@layout/preview_favourite_team"
     android:widgetCategory="home_screen" />

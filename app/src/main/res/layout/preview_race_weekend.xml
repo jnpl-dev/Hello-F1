@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/preview_card" android:orientation="vertical" android:padding="12dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Grand Prix" android:textSize="22sp" android:textColor="#FFFFFFFF" android:textStyle="bold|italic" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="FP1 · —" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="FP2 · —" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="FP3 · —" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Quali · —" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Race · —" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+</LinearLayout>

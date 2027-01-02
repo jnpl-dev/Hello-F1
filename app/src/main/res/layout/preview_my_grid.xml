@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/preview_card" android:orientation="vertical" android:padding="12dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="MY GRID" android:textSize="11sp" android:textColor="#FFFF3B30" android:textStyle="bold" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="4dp" android:background="@drawable/preview_dot" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="My driver" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+    <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="20dp" android:layout_marginTop="4dp" android:background="@drawable/preview_block" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="My team" android:textSize="13sp" android:textColor="#FFFFFFFF" android:textStyle="normal" />
+</LinearLayout>
