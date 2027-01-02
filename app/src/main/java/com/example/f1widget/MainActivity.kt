@@ -9,19 +9,12 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
-import androidx.glance.appwidget.updateAll
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.Repository
-import com.example.f1widget.widget.F1Widget
-import com.example.f1widget.work.RefreshWorker
+import com.example.f1widget.widget.updateAllWidgets
+import com.example.f1widget.work.ensurePeriodicRefresh
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -77,18 +70,7 @@ class MainActivity : Activity() {
     }
 
     private fun schedulePeriodicRefresh() {
-        val request = PeriodicWorkRequestBuilder<RefreshWorker>(3, TimeUnit.HOURS)
-            .setConstraints(
-                Constraints.Builder()
-                    .setRequiredNetworkType(NetworkType.CONNECTED)
-                    .build()
-            )
-            .build()
-        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
-            "f1-refresh",
-            ExistingPeriodicWorkPolicy.KEEP,
-            request
-        )
+        ensurePeriodicRefresh(applicationContext)
     }
 
     private fun refreshNow() {
@@ -99,10 +81,16 @@ class MainActivity : Activity() {
         scope.launch {
             try {
                 repository.refresh()
-                F1Widget().updateAll(applicationContext)
+                updateAllWidgets(applicationContext)
                 statusText.text = "Updated"
                 loadFavouritesAndStandings()
             } catch (e: IOException) {
+                repository.markRefreshFailed(network = true)
+                updateAllWidgets(applicationContext)
+                statusText.text = "Refresh failed — showing cached data"
+            } catch (e: Exception) {
+                repository.markRefreshFailed()
+                updateAllWidgets(applicationContext)
                 statusText.text = "Refresh failed — showing cached data"
             } finally {
                 refreshing = false
@@ -167,7 +155,7 @@ class MainActivity : Activity() {
     private fun saveFavourite(action: suspend () -> Unit) {
         scope.launch {
             action()
-            F1Widget().updateAll(applicationContext)
+            updateAllWidgets(applicationContext)
         }
     }
 }

@@ -18,14 +18,135 @@
         </activity>
 
         <receiver
-            android:name=".widget.F1WidgetReceiver"
-            android:exported="true">
+            android:name=".widget.RaceCountdownReceiver"
+            android:exported="true"
+            android:label="@string/widget_race_countdown">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/f1_widget_info" />
+                android:resource="@xml/widget_race_countdown_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.RaceWeekendReceiver"
+            android:exported="true"
+            android:label="@string/widget_race_weekend">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_race_weekend_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DriversStandingsReceiver"
+            android:exported="true"
+            android:label="@string/widget_drivers">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_drivers_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.TeamsStandingsReceiver"
+            android:exported="true"
+            android:label="@string/widget_teams">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_teams_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LeaderReceiver"
+            android:exported="true"
+            android:label="@string/widget_leader">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_leader_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PodiumReceiver"
+            android:exported="true"
+            android:label="@string/widget_podium">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_podium_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.FavouriteDriverReceiver"
+            android:exported="true"
+            android:label="@string/widget_favourite_driver">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favourite_driver_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.FavouriteTeamReceiver"
+            android:exported="true"
+            android:label="@string/widget_favourite_team">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favourite_team_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.QualifyingGridReceiver"
+            android:exported="true"
+            android:label="@string/widget_qualifying">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_qualifying_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WeatherReceiver"
+            android:exported="true"
+            android:label="@string/widget_weather">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_weather_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.MyGridReceiver"
+            android:exported="true"
+            android:label="@string/widget_my_grid">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_my_grid_info" />
         </receiver>
     </application>
 

@@ -14,7 +14,7 @@
 - Changing anything in context/ other than ticking tasks and logging progress
 
 ## Never
-- Use official F1 logos, fonts, team logos or driver photos
+- Use official F1 logos, fonts, team logos or driver photos, or download external images. User-supplied helmet, team-logo and car assets in app/src/main/res/assets/ are allowed and may be converted into app resources.
 - Call OpenF1 or any live timing source
 - Refresh more often than once an hour (hard API limits: 4/s, 500/hour)
 - Hardcode standings, drivers, teams or race dates as real data (test fixtures are fine)

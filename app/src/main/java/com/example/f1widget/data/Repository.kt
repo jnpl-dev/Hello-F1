@@ -3,6 +3,7 @@ package com.example.f1widget.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -27,6 +28,27 @@ private object CacheKeys {
     val updatedAt = longPreferencesKey("updated_at")
     val favouriteDriver = stringPreferencesKey("favourite_driver")
     val favouriteConstructor = stringPreferencesKey("favourite_constructor")
+    val refreshFailed = booleanPreferencesKey("refresh_failed")
+    val refreshError = stringPreferencesKey("refresh_error")
+}
+
+data class WidgetSnapshot(
+    val races: List<Race>,
+    val driverStandings: List<DriverStanding>,
+    val constructorStandings: List<ConstructorStanding>,
+    val lastRace: Race?,
+    val qualifyingRace: Race?,
+    val weather: WeatherResponse?,
+    val updatedAt: Instant?,
+    val favouriteDriverId: String?,
+    val favouriteConstructorId: String?,
+    val refreshFailed: Boolean,
+    val refreshError: String? = null
+) {
+    val hasCache: Boolean
+        get() = updatedAt != null || races.isNotEmpty() || driverStandings.isNotEmpty() ||
+            constructorStandings.isNotEmpty() || lastRace != null ||
+            qualifyingRace != null || weather != null
 }
 
 class Repository(
@@ -60,7 +82,38 @@ class Repository(
                 prefs[CacheKeys.weather] = weather
             }
             prefs[CacheKeys.updatedAt] = updatedAt
+            prefs.remove(CacheKeys.refreshFailed)
+            prefs.remove(CacheKeys.refreshError)
         }
+    }
+
+    suspend fun markRefreshFailed(network: Boolean = false) {
+        appContext.cacheDataStore.edit { prefs ->
+            prefs[CacheKeys.refreshFailed] = true
+            prefs[CacheKeys.refreshError] = if (network) "network" else "service"
+        }
+    }
+
+    suspend fun snapshot(): WidgetSnapshot {
+        val prefs = prefs()
+        return WidgetSnapshot(
+            races = decode(prefs[CacheKeys.races])?.mrData?.raceTable?.races.orEmpty(),
+            driverStandings = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable
+                ?.standingsLists?.firstOrNull()?.driverStandings.orEmpty(),
+            constructorStandings = decode(prefs[CacheKeys.constructorStandings])?.mrData
+                ?.standingsTable?.standingsLists?.firstOrNull()?.constructorStandings.orEmpty(),
+            lastRace = decode(prefs[CacheKeys.results])?.mrData?.raceTable?.races?.firstOrNull(),
+            qualifyingRace = decode(prefs[CacheKeys.qualifying])?.mrData?.raceTable
+                ?.races?.firstOrNull(),
+            weather = prefs[CacheKeys.weather]?.let { raw ->
+                runCatching { json.decodeFromString<WeatherResponse>(raw) }.getOrNull()
+            },
+            updatedAt = prefs[CacheKeys.updatedAt]?.let { Instant.ofEpochMilli(it) },
+            favouriteDriverId = prefs[CacheKeys.favouriteDriver],
+            favouriteConstructorId = prefs[CacheKeys.favouriteConstructor],
+            refreshFailed = prefs[CacheKeys.refreshFailed] ?: false,
+            refreshError = prefs[CacheKeys.refreshError]
+        )
     }
 
     private suspend fun fetchWeatherFor(racesJson: String): String? {
