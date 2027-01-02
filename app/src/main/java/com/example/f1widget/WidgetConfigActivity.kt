@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -50,6 +51,8 @@ import com.example.f1widget.ui.WidgetPreview
 import com.example.f1widget.widget.FavouriteChoice
 import com.example.f1widget.widget.FavouriteDriverWidget
 import com.example.f1widget.widget.FavouriteTeamWidget
+import com.example.f1widget.widget.MyGridWidget
+import com.example.f1widget.widget.myGridChoiceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -61,7 +64,11 @@ suspend fun applyChoice(context: Context, appWidgetId: Int, kind: WidgetKind, ch
     updateAppWidgetState(context, id) { prefs ->
         if (choice == null) prefs.remove(FavouriteChoice) else prefs[FavouriteChoice] = choice
     }
-    val widget = if (kind == WidgetKind.FAVOURITE_DRIVER) FavouriteDriverWidget() else FavouriteTeamWidget()
+    val widget = when (kind) {
+        WidgetKind.FAVOURITE_DRIVER -> FavouriteDriverWidget()
+        WidgetKind.MY_GRID -> MyGridWidget()
+        else -> FavouriteTeamWidget()
+    }
     widget.update(context, id)
 }
 
@@ -117,40 +124,61 @@ class WidgetConfigActivity : ComponentActivity() {
     @Composable
     private fun Setup(kind: WidgetKind, onConfirm: (String?) -> Unit) {
         val snapshot by Repository(applicationContext).snapshots.collectAsState(null)
-        var choice by rememberSaveable { mutableStateOf<String?>(null) }
-        val isDriver = kind == WidgetKind.FAVOURITE_DRIVER
-        val options = if (isDriver) {
-            snapshot?.driverStandings.orEmpty().map { it.driver.driverId to driverName(it.driver) }
-        } else {
-            snapshot?.constructorStandings.orEmpty().map { it.constructor.constructorId to it.constructor.name }
+        var driverChoice by rememberSaveable { mutableStateOf<String?>(null) }
+        var teamChoice by rememberSaveable { mutableStateOf<String?>(null) }
+        val asksDriver = kind != WidgetKind.FAVOURITE_TEAM
+        val asksTeam = kind != WidgetKind.FAVOURITE_DRIVER
+        val choice = when (kind) {
+            WidgetKind.MY_GRID -> myGridChoiceOf(driverChoice, teamChoice)
+            WidgetKind.FAVOURITE_DRIVER -> driverChoice
+            else -> teamChoice
         }
-        val favourite = if (isDriver) snapshot?.favouriteDriverId else snapshot?.favouriteConstructorId
-        val followName = options.firstOrNull { it.first == favourite }?.second ?: "none chosen yet"
+        val drivers = snapshot?.driverStandings.orEmpty().map { it.driver.driverId to driverName(it.driver) }
+        val teams = snapshot?.constructorStandings.orEmpty().map { it.constructor.constructorId to it.constructor.name }
+        val question = when (kind) {
+            WidgetKind.MY_GRID -> "which driver and team"
+            WidgetKind.FAVOURITE_DRIVER -> "which driver"
+            else -> "which team"
+        }
         Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding().padding(16.dp)) {
             Label("Set up widget", 28, heading = true)
-            Label(
-                "${stringResource(kind.title)}: which ${if (isDriver) "driver" else "team"} should it show?",
-                13, Muted
-            )
+            Label("${stringResource(kind.title)}: $question should it show?", 13, Muted)
             Box(Modifier.padding(vertical = 10.dp)) { WidgetPreview(kind, snapshot, choice) }
             LazyColumn(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 8.dp)
             ) {
-                item {
-                    Card(corner = 14.dp, selected = Accent.takeIf { choice == null }, onClick = { choice = null }) {
-                        Label("Follow my favourite", 15, heading = true)
-                        Label(followName, 12, Muted)
-                    }
+                if (asksDriver) {
+                    options("Driver", drivers, snapshot?.favouriteDriverId, driverChoice) { driverChoice = it }
                 }
-                items(options) { (id, name) ->
-                    Card(corner = 14.dp, selected = Accent.takeIf { choice == id }, onClick = { choice = id }) {
-                        Label(name, 14)
-                    }
+                if (asksTeam) {
+                    options("Team", teams, snapshot?.favouriteConstructorId, teamChoice) { teamChoice = it }
                 }
             }
             Pill("Add widget", modifier = Modifier.fillMaxWidth()) { onConfirm(choice) }
+        }
+    }
+
+    private fun LazyListScope.options(
+        heading: String,
+        options: List<Pair<String, String>>,
+        favourite: String?,
+        selected: String?,
+        onSelect: (String?) -> Unit
+    ) {
+        val followName = options.firstOrNull { it.first == favourite }?.second ?: "none chosen yet"
+        item { Label(heading, 18, heading = true) }
+        item {
+            Card(corner = 14.dp, selected = Accent.takeIf { selected == null }, onClick = { onSelect(null) }) {
+                Label("Follow my favourite", 15, heading = true)
+                Label(followName, 12, Muted)
+            }
+        }
+        items(options) { (id, name) ->
+            Card(corner = 14.dp, selected = Accent.takeIf { selected == id }, onClick = { onSelect(id) }) {
+                Label(name, 14)
+            }
         }
     }
 

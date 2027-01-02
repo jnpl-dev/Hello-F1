@@ -3,6 +3,8 @@ package com.example.f1widget.widget
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.currentState
 import com.example.f1widget.AppTab
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -32,6 +34,15 @@ import com.example.f1widget.domain.driverName
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
 
+/** My Grid stores both picks in one value, "driver|team"; an empty half follows the app favourite. */
+fun myGridChoice(choice: String?): Pair<String?, String?> {
+    val parts = choice.orEmpty().split('|')
+    return parts[0].ifEmpty { null } to parts.getOrNull(1)?.ifEmpty { null }
+}
+
+fun myGridChoiceOf(driverId: String?, teamId: String?): String? =
+    if (driverId == null && teamId == null) null else "${driverId.orEmpty()}|${teamId.orEmpty()}"
+
 class MyGridWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -42,8 +53,9 @@ class MyGridWidget : GlanceAppWidget() {
         provideContent {
             val snapshot by repository.snapshots.collectAsState(initial)
             val state = WidgetState(snapshot, Instant.now())
-            val driverId = snapshot.favouriteDriverId
-            val teamId = snapshot.favouriteConstructorId
+            val (pickedDriver, pickedTeam) = myGridChoice(currentState<Preferences>()[FavouriteChoice])
+            val driverId = pickedDriver ?: snapshot.favouriteDriverId
+            val teamId = pickedTeam ?: snapshot.favouriteConstructorId
             val driverStanding = driverId?.let { fav ->
                 snapshot.driverStandings.firstOrNull { it.driver.driverId == fav }
             }

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.example.f1widget.widget.myGridChoice
 import com.example.f1widget.data.WidgetSnapshot
 import com.example.f1widget.domain.driverName
 import com.example.f1widget.domain.shortRaceName
@@ -38,11 +39,12 @@ import java.time.LocalDate
 /** A small in-app picture of what [kind] shows with the current data. [choice] overrides the favourite. */
 @Composable
 fun WidgetPreview(kind: WidgetKind, snapshot: WidgetSnapshot?, choice: String? = null) {
+    val (gridDriver, gridTeam) = myGridChoice(choice.takeIf { kind == WidgetKind.MY_GRID })
     val driver = snapshot?.driverStandings?.firstOrNull {
-        it.driver.driverId == (choice.takeIf { _ -> kind == WidgetKind.FAVOURITE_DRIVER } ?: snapshot.favouriteDriverId)
+        it.driver.driverId == (choice.takeIf { _ -> kind == WidgetKind.FAVOURITE_DRIVER } ?: gridDriver ?: snapshot.favouriteDriverId)
     } ?: snapshot?.driverStandings?.firstOrNull()
     val team = snapshot?.constructorStandings?.firstOrNull {
-        it.constructor.constructorId == (choice.takeIf { _ -> kind == WidgetKind.FAVOURITE_TEAM } ?: snapshot.favouriteConstructorId)
+        it.constructor.constructorId == (choice.takeIf { _ -> kind == WidgetKind.FAVOURITE_TEAM } ?: gridTeam ?: snapshot.favouriteConstructorId)
     } ?: snapshot?.constructorStandings?.firstOrNull()
     val race = snapshot?.let { nextWeekend(it.calendar, LocalDate.now()) }
     val raceName = race?.let { shortRaceName(it.raceName) } ?: "Next race"

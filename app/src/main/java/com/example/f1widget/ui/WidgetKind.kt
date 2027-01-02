@@ -26,6 +26,6 @@ enum class WidgetKind(val receiver: Class<*>, val title: Int, val description: I
     GRID(QualifyingGridReceiver::class.java, R.string.widget_qualifying, R.string.widget_qualifying_description, R.drawable.previewimg_qualifying),
     WEATHER(WeatherReceiver::class.java, R.string.widget_weather, R.string.widget_weather_description, R.drawable.previewimg_weather);
 
-    /** These two ask which driver or team to show. */
-    val configurable: Boolean get() = this == FAVOURITE_DRIVER || this == FAVOURITE_TEAM
+    /** These ask which driver or team to show. */
+    val configurable: Boolean get() = this == FAVOURITE_DRIVER || this == FAVOURITE_TEAM || this == MY_GRID
 }
