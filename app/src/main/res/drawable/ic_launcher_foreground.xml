@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own "P1" wordmark, drawn by hand so no font outlines are shipped in the icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF3B30"
+        android:pathData="M24,44H46Q52,44 52,50V52Q52,58 46,58H32V64H24V53H43Q44,53 44,52V50Q44,49 43,49H24Z" />
+    <path android:fillColor="#FF3B30"
+        android:pathData="M62,44H75V59H84V64H58V59H67V49H60V46Q60,44 62,44Z" />
+</vector>
