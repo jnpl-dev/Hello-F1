@@ -3,7 +3,7 @@
     android:minWidth="110dp" android:minHeight="110dp"
     android:targetCellWidth="4" android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:description="@string/widget_drivers_description"
     android:previewImage="@drawable/previewimg_drivers"

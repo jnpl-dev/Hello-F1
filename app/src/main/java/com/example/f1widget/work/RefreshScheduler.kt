@@ -28,7 +28,8 @@ fun ensurePeriodicRefresh(context: Context) {
     )
 }
 
-fun requestImmediateRefresh(context: Context) {
+/** [replace] restarts a queued run, for a tap that should not wait out an old backoff. */
+fun requestImmediateRefresh(context: Context, replace: Boolean = false) {
     val request = OneTimeWorkRequestBuilder<RefreshWorker>()
         .setConstraints(
             Constraints.Builder()
@@ -38,7 +39,7 @@ fun requestImmediateRefresh(context: Context) {
         .build()
     WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
         IMMEDIATE_WORK,
-        ExistingWorkPolicy.KEEP,
+        if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
         request
     )
 }
