@@ -388,7 +388,8 @@ fun FavouritesScreen(
     onDriver: (String?) -> Unit,
     onTeam: (String?) -> Unit,
     onTeamAccent: (Boolean) -> Unit,
-    on24Hour: (Boolean) -> Unit
+    on24Hour: (Boolean) -> Unit,
+    onReminders: (Boolean) -> Unit
 ) {
     var allDrivers by rememberSaveable { mutableStateOf(false) }
     var allTeams by rememberSaveable { mutableStateOf(false) }
@@ -450,6 +451,7 @@ fun FavouritesScreen(
     }
     item { Toggle("Use team colour as accent", snapshot.teamAccent, accent, onTeamAccent) }
     item { Toggle("24 hour times", snapshot.use24Hour, accent, on24Hour) }
+    item { Toggle("Remind me 1 hour before qualifying and race", snapshot.reminders, accent, onReminders) }
     item { Label("Weather data by Open-Meteo.com", 11, Muted) }
     }
 }

@@ -1,6 +1,11 @@
 package com.example.f1widget
 
+import android.Manifest
 import android.app.PendingIntent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
@@ -163,7 +168,8 @@ class MainActivity : ComponentActivity() {
                             onDriver = { save { repository.setFavouriteDriver(it) } },
                             onTeam = { save { repository.setFavouriteConstructor(it) } },
                             onTeamAccent = { save { repository.setTeamAccent(it) } },
-                            on24Hour = { save { repository.setUse24Hour(it) } }
+                            on24Hour = { save { repository.setUse24Hour(it) } },
+                            onReminders = ::setReminders
                         )
                         AppTab.WIDGETS -> WidgetsScreen(data, accent, ::addWidget)
                     } }
@@ -238,6 +244,25 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             action()
             updateAllWidgets(applicationContext)
+        }
+    }
+
+    private val askNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                save { repository.setReminders(true) }
+            } else {
+                Toast.makeText(this, "Notifications are blocked. Allow them in App settings.", Toast.LENGTH_LONG).show()
+            }
+        }
+
+    private fun setReminders(on: Boolean) {
+        if (on && Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            save { repository.setReminders(on) }
         }
     }
 

@@ -4,7 +4,7 @@ Done: data layer, cache and refresh, 11 widgets, Compose app, per-widget setup, 
 bundled 2027 calendar, offline and off-season states.
 
 ## Open
-- [ ] Race and qualifying reminder notifications with a setting
+- [x] Race and qualifying reminder notifications with a setting
 - [ ] Results for past rounds from the Calendar
 - [ ] Smaller release build (R8), installable over the debug build
 - [ ] Check widgets with real 2027 data once the API publishes it

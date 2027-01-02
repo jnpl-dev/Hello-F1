@@ -40,6 +40,8 @@ private object CacheKeys {
     val season = stringPreferencesKey("season")
     val use24Hour = booleanPreferencesKey("use_24_hour")
     val teamAccent = booleanPreferencesKey("team_accent")
+    val reminders = booleanPreferencesKey("reminders")
+    val remindedStart = longPreferencesKey("reminded_start")
 }
 
 data class WidgetSnapshot(
@@ -57,7 +59,9 @@ data class WidgetSnapshot(
     val standingsSeason: String? = null,
     val seasonRaces: List<Race> = emptyList(),
     val use24Hour: Boolean = true,
-    val teamAccent: Boolean = false
+    val teamAccent: Boolean = false,
+    val reminders: Boolean = false,
+    val remindedStart: Instant? = null
 ) {
     /** API races, or the bundled seed while none are published. */
     val calendar: List<Race>
@@ -174,6 +178,14 @@ class Repository(
         appContext.cacheDataStore.edit { it[CacheKeys.teamAccent] = value }
     }
 
+    suspend fun setReminders(value: Boolean) {
+        appContext.cacheDataStore.edit { it[CacheKeys.reminders] = value }
+    }
+
+    suspend fun setReminded(start: Instant) {
+        appContext.cacheDataStore.edit { it[CacheKeys.remindedStart] = start.toEpochMilli() }
+    }
+
     private fun toSnapshot(prefs: Preferences): WidgetSnapshot {
         use24HourTime = prefs[CacheKeys.use24Hour] ?: true
         val season = decode(prefs[CacheKeys.season])?.mrData?.raceTable?.races.orEmpty()
@@ -205,7 +217,9 @@ class Repository(
             standingsSeason = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable?.season,
             seasonRaces = season,
             use24Hour = use24HourTime,
-            teamAccent = prefs[CacheKeys.teamAccent] ?: false
+            teamAccent = prefs[CacheKeys.teamAccent] ?: false,
+            reminders = prefs[CacheKeys.reminders] ?: false,
+            remindedStart = prefs[CacheKeys.remindedStart]?.let { Instant.ofEpochMilli(it) }
         )
     }
 

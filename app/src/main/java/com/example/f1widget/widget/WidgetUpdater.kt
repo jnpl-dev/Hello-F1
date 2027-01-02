@@ -2,6 +2,7 @@ package com.example.f1widget.widget
 
 import android.content.Context
 import androidx.glance.appwidget.updateAll
+import com.example.f1widget.work.scheduleReminders
 
 suspend fun updateAllWidgets(context: Context) {
     val app = context.applicationContext
@@ -16,4 +17,6 @@ suspend fun updateAllWidgets(context: Context) {
     QualifyingGridWidget().updateAll(app)
     WeatherWidget().updateAll(app)
     MyGridWidget().updateAll(app)
+    // Called after every refresh and setting change, so reminders follow the same data.
+    scheduleReminders(app)
 }
