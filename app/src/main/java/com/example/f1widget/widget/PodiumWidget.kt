@@ -88,7 +88,7 @@ private fun PodiumWinnerCard(race: Race, winner: RaceResult, state: WidgetState)
         ) {
             WatermarkBackdrop(
                 constructorId = winner.constructor.constructorId,
-                width = (contentWidth * 0.42f).dp,
+                width = (helmetSize + pad).dp,
                 height = (contentHeight * 1.8f).dp,
                 alignment = Alignment.CenterEnd
             )
@@ -181,7 +181,7 @@ private fun PodiumWinnerCard(race: Race, winner: RaceResult, state: WidgetState)
             WatermarkBackdrop(
                 constructorId = winner.constructor.constructorId,
                 width = (contentWidth * 0.98f).dp,
-                height = (contentHeight * 0.48f).dp,
+                height = (contentHeight * 0.36f).dp,
                 alignment = Alignment.Center
             )
             if (number.isNotEmpty()) {
@@ -277,16 +277,14 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
     val barWidth = ((contentWidth - gap * 2f) / 3f).coerceAtLeast(30f)
     val barTextWidth = (barWidth * 0.86f).coerceAtLeast(20f)
     val headerHeight = metrics.dim(18f)
-    val offlineHeight = if (state.offline) metrics.dim(15f) else 0f
     val spacing = metrics.dim(4f)
-    val remaining = (contentHeight - headerHeight - offlineHeight - spacing * 2f).coerceAtLeast(40f)
-    val helmetHeight = (remaining * 0.30f).coerceIn(metrics.dim(22f), metrics.dim(56f))
+    val remaining = (contentHeight - headerHeight - spacing).coerceAtLeast(40f)
+    val compactBars = remaining < 110f
+    val helmetHeight = (remaining * if (compactBars) 0.48f else 0.40f).coerceIn(22f, 72f)
     val barMaxHeight = (remaining - helmetHeight - metrics.dim(2f)).coerceAtLeast(24f)
     val p1BarHeight = barMaxHeight
-    val p2BarHeight = minOf(barMaxHeight, maxOf((36f + 17f) * metrics.scale + 4f, barMaxHeight * 0.66f))
-    val p3BarHeight = minOf(barMaxHeight, maxOf((30f + 17f) * metrics.scale + 4f, barMaxHeight * 0.56f))
-        val icon = metrics.dim(12f).toInt().coerceAtLeast(8)
-        val iconGap = metrics.dim(4f).toInt().coerceAtLeast(2)
+    val p2BarHeight = barMaxHeight * 0.9f
+    val p3BarHeight = barMaxHeight * 0.82f
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -308,6 +306,10 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
                 maxWidth = contentWidth * 0.42f,
                 maxLines = 1
             )
+            if (state.offline) {
+                Spacer(GlanceModifier.width(metrics.dim(6f).dp))
+                WidgetIcon(WIcon.CLOUD_OFF, metrics.dim(12f).coerceAtLeast(8f).dp, Pal.Muted)
+            }
             Spacer(GlanceModifier.defaultWeight())
             F1Text(
                 text = shortRaceName(race.raceName),
@@ -320,22 +322,6 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
                 maxLines = 1
             )
         }
-        if (state.offline) {
-            Spacer(GlanceModifier.height(spacing.dp))
-            Row(
-                modifier = GlanceModifier.fillMaxWidth().height(offlineHeight.dp),
-                horizontalAlignment = Alignment.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OfflineIndicator(
-                    state.offlineUpdated,
-                    Pal.Muted,
-                    10,
-                    metrics.dim(11f).toInt().coerceAtLeast(8),
-                    maxWidth = (contentWidth - icon - iconGap).coerceAtLeast(24f)
-                )
-            }
-        }
         Spacer(GlanceModifier.height(spacing.dp))
         Row(
             modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
@@ -347,8 +333,8 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
                     background = R.drawable.bg_bar_p2,
                     barHeight = p2BarHeight.toInt().coerceAtLeast(24),
                     helmetHeight = helmetHeight,
-                    rankSize = 24,
-                    rankLine = 36,
+                    rankSize = if (compactBars) 20 else 24,
+                    rankLine = if (compactBars) 24 else 36,
                     rankColor = Pal.Bg,
                     textColor = Pal.Bg,
                     maxWidth = barTextWidth
@@ -361,8 +347,8 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
                     background = R.drawable.bg_bar_p1,
                     barHeight = p1BarHeight.toInt().coerceAtLeast(24),
                     helmetHeight = helmetHeight,
-                    rankSize = 36,
-                    rankLine = 54,
+                    rankSize = if (compactBars) 24 else 36,
+                    rankLine = if (compactBars) 28 else 54,
                     rankColor = Pal.Text,
                     textColor = Pal.Text,
                     maxWidth = barTextWidth
@@ -375,8 +361,8 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
                     background = R.drawable.bg_bar_p3,
                     barHeight = p3BarHeight.toInt().coerceAtLeast(24),
                     helmetHeight = helmetHeight,
-                    rankSize = 20,
-                    rankLine = 30,
+                    rankSize = if (compactBars) 18 else 20,
+                    rankLine = if (compactBars) 22 else 30,
                     rankColor = Pal.Bg,
                     textColor = Pal.Bg,
                     maxWidth = barTextWidth

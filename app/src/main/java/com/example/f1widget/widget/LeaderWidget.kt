@@ -55,7 +55,7 @@ class LeaderWidget : GlanceAppWidget() {
 @Composable
 private fun LeaderCard(leader: DriverStanding, state: WidgetState) {
     val metrics = widgetMetrics()
-    val constructorId = leader.constructors.firstOrNull()?.constructorId
+    val constructorId = leader.currentConstructor?.constructorId
     val palette = driverPalette(leader.driver.driverId, constructorId)
     val pad = metrics.dim(12f).toInt().coerceAtLeast(6)
     val contentWidth = metrics.innerWidth(pad)
@@ -71,7 +71,7 @@ private fun LeaderCard(leader: DriverStanding, state: WidgetState) {
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.95f).dp,
+            width = (helmet + pad).dp,
             height = (contentHeight * 0.95f).dp,
             alignment = Alignment.CenterEnd
         )
@@ -146,7 +146,7 @@ private fun LeaderCard(leader: DriverStanding, state: WidgetState) {
 @Composable
 private fun ChampionCard(leader: DriverStanding, state: WidgetState) {
     val metrics = widgetMetrics()
-    val constructorId = leader.constructors.firstOrNull()?.constructorId
+    val constructorId = leader.currentConstructor?.constructorId
     val palette = driverPalette(leader.driver.driverId, constructorId)
     val pad = metrics.dim(12f).toInt().coerceAtLeast(6)
     val contentWidth = metrics.innerWidth(pad)
@@ -162,7 +162,7 @@ private fun ChampionCard(leader: DriverStanding, state: WidgetState) {
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.95f).dp,
+            width = (helmet + pad).dp,
             height = (contentHeight * 0.95f).dp,
             alignment = Alignment.CenterEnd
         )

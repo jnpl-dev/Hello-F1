@@ -101,3 +101,5 @@ fun driverCode(driver: com.example.f1widget.data.Driver): String =
 fun winnerTime(result: RaceResult): String? =
     result.time?.time?.takeIf { it.isNotBlank() }
         ?: result.status?.takeIf { it.isNotBlank() }
+
+fun winsText(wins: String): String = if (wins == "1") "1 win" else "$wins wins"

@@ -140,3 +140,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: Refresh: sources fetched independently; off-season 404 is not a failure; empty standings/results never replace cache. Build and unit tests pass.
 
 - 2027-01-02: One job per widget: Race Countdown shows only the next race (champion card removed); Race Weekend shows only the session timetable (dashes when unknown). Build and unit tests pass.
+
+- 2027-01-02: Display fixes: watermarks moved behind imagery only, driver number no longer hidden, bigger podium helmets, '1 win', driver team = last constructor; verified on vivo (also: app refresh reports Updated off-season).

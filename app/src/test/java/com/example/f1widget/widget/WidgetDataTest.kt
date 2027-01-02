@@ -32,6 +32,19 @@ class WidgetDataTest {
     }
 
     @Test
+    fun winsAreSingularForOne() {
+        assertEquals("1 win", com.example.f1widget.domain.winsText("1"))
+        assertEquals("0 wins", com.example.f1widget.domain.winsText("0"))
+    }
+
+    @Test
+    fun currentConstructorIsTheLastOne() {
+        val standing = DriverStanding(positionText = "1", points = "0", wins = "0", driver = max, constructors = listOf(ferrari, redBull))
+        assertEquals("red_bull", standing.currentConstructor?.constructorId)
+        assertEquals(emptyList<DriverStanding>(), teamDrivers(listOf(standing), "ferrari"))
+    }
+
+    @Test
     fun rankLabelFormatsNumericPositions() {
         assertEquals("P1", rankLabel("1"))
         assertEquals("P12", rankLabel("12"))

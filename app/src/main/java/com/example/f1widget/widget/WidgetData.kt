@@ -42,7 +42,7 @@ fun teamDrivers(
     driverStandings: List<DriverStanding>,
     constructorId: String
 ): List<DriverStanding> = driverStandings.filter { standing ->
-    standing.constructors.any { it.constructorId == constructorId }
+    standing.currentConstructor?.constructorId == constructorId
 }
 
 fun positionOf(value: String?, fallback: String): String =

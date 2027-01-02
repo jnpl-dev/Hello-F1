@@ -31,6 +31,7 @@ import com.example.f1widget.MainActivity
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.Repository
+import com.example.f1widget.domain.winsText
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
 
@@ -189,7 +190,7 @@ private fun DriverCard(standing: DriverStanding, state: WidgetState, shape: Widg
     val rank = rankLabel(driverStandingPosition(standing))
     val number = standing.driver.permanentNumber?.takeIf { it.isNotBlank() } ?: "—"
     val family = standing.driver.familyName
-    val team = standing.constructors.firstOrNull()
+    val team = standing.currentConstructor
     val palette = driverPalette(standing.driver.driverId, team?.constructorId)
     when {
         shape.short && shape.narrow -> DriverPill(
@@ -241,9 +242,9 @@ private fun DriverPill(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.85f).dp,
+            width = (helmet + padH).dp,
             height = (contentHeight * 1.8f).dp,
-            alignment = Alignment.CenterEnd
+            alignment = Alignment.CenterStart
         )
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = padH.dp),
@@ -293,9 +294,9 @@ private fun DriverStrip(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.55f).dp,
+            width = (helmet + pad).dp,
             height = (contentHeight * 1.6f).dp,
-            alignment = Alignment.CenterEnd
+            alignment = Alignment.CenterStart
         )
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = pad.dp),
@@ -362,9 +363,9 @@ private fun DriverSquare(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.95f).dp,
-            height = (contentHeight * 0.62f).dp,
-            alignment = Alignment.CenterEnd
+            width = (helmet + pad).dp,
+            height = (helmet + pad).dp,
+            alignment = Alignment.BottomEnd
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
@@ -470,16 +471,10 @@ private fun DriverWide(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.58f).dp,
+            width = (helmet + pad).dp,
             height = (contentHeight * 0.98f).dp,
             alignment = Alignment.CenterEnd
         )
-        Box(
-            modifier = GlanceModifier.fillMaxSize().padding(end = metrics.dim(4f).dp),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            F1Text(number, 88f, 0x33FFFFFF, lineHeight = 92f, maxWidth = contentWidth * 0.42f, maxLines = 1)
-        }
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -510,12 +505,13 @@ private fun DriverWide(
                     maxWidth = leftWidth,
                     maxLines = 1
                 )
+                F1Text(number, 24f, palette.tint, lineHeight = 26f, maxWidth = leftWidth, maxLines = 1)
                 Spacer(GlanceModifier.defaultWeight())
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     F1Text(rank, 44f, Pal.Text, bold = true, italic = false, lineHeight = 46f, maxWidth = rankWidth, maxLines = 1)
                     Spacer(GlanceModifier.width(metrics.dim(6f).dp))
                     F1Text(
-                        text = "${standing.points} pts · ${standing.wins} wins",
+                        text = "${standing.points} pts · ${winsText(standing.wins)}",
                         size = 14f,
                         color = Pal.Secondary,
                         bold = false,
@@ -561,8 +557,8 @@ private fun DriverTall(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.98f).dp,
-            height = (contentHeight * 0.56f).dp,
+            width = helmet.dp,
+            height = helmet.dp,
             alignment = Alignment.Center
         )
         Column(
@@ -654,16 +650,10 @@ private fun DriverBoard(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.66f).dp,
-            height = (contentHeight * 0.58f).dp,
-            alignment = Alignment.CenterEnd
+            width = (helmet + pad).dp,
+            height = (helmet + pad).dp,
+            alignment = Alignment.TopEnd
         )
-        Box(
-            modifier = GlanceModifier.fillMaxSize().padding(top = metrics.dim(4f).dp, end = metrics.dim(8f).dp),
-            contentAlignment = Alignment.TopEnd
-        ) {
-            F1Text(number, 140f, 0x26FFFFFF, lineHeight = 144f, maxWidth = contentWidth * 0.62f, maxLines = 1)
-        }
         Column(modifier = GlanceModifier.fillMaxSize().padding(pad.dp)) {
             Row(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
@@ -704,7 +694,7 @@ private fun DriverBoard(
                 Spacer(GlanceModifier.width(tileGap.dp))
                 DriverStatTile(standing.points, "POINTS", tileWidth, GlanceModifier.defaultWeight())
                 Spacer(GlanceModifier.width(tileGap.dp))
-                DriverStatTile(standing.wins, "WINS", tileWidth, GlanceModifier.defaultWeight())
+                DriverStatTile(standing.wins, if (standing.wins == "1") "WIN" else "WINS", tileWidth, GlanceModifier.defaultWeight())
             }
         }
     }
@@ -774,7 +764,7 @@ private fun TeamPill(
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (contentWidth * 0.85f).dp,
+            width = (contentWidth * 0.45f).dp,
             height = (contentHeight * 1.5f).dp,
             alignment = Alignment.CenterEnd
         )
@@ -838,12 +828,6 @@ private fun TeamStrip(
         colors = listOf(heroColor(palette), Pal.Bg),
         dir = GradientDir.TO_R
     ) {
-        WatermarkBackdrop(
-            constructorId = constructorId,
-            width = (contentWidth * 0.52f).dp,
-            height = (contentHeight * 1.7f).dp,
-            alignment = Alignment.CenterEnd
-        )
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = pad.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -905,7 +889,7 @@ private fun TeamSquare(
         WatermarkBackdrop(
             constructorId = constructorId,
             width = (contentWidth * 0.98f).dp,
-            height = (contentHeight * 0.65f).dp,
+            height = (contentHeight * 0.4f).dp,
             alignment = Alignment.Center
         )
         Column(
@@ -993,8 +977,8 @@ private fun TeamWide(
         WatermarkBackdrop(
             constructorId = constructorId,
             width = (contentWidth * 0.52f).dp,
-            height = (contentHeight * 0.96f).dp,
-            alignment = Alignment.CenterEnd
+            height = (contentHeight * 0.62f).dp,
+            alignment = Alignment.BottomEnd
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
@@ -1078,7 +1062,7 @@ private fun TeamTall(
         WatermarkBackdrop(
             constructorId = constructorId,
             width = (contentWidth * 0.98f).dp,
-            height = (contentHeight * 0.58f).dp,
+            height = (contentHeight * 0.36f).dp,
             alignment = Alignment.Center
         )
         Column(
@@ -1173,12 +1157,6 @@ private fun TeamBoard(
         colors = listOf(heroColor(palette), Pal.Bg),
         dir = GradientDir.TO_BR
     ) {
-        WatermarkBackdrop(
-            constructorId = constructorId,
-            width = (contentWidth * 0.82f).dp,
-            height = (contentHeight * 0.52f).dp,
-            alignment = Alignment.CenterEnd
-        )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
         ) {
@@ -1215,6 +1193,12 @@ private fun TeamBoard(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                 contentAlignment = Alignment.Center
             ) {
+                WatermarkBackdrop(
+                    constructorId = constructorId,
+                    width = (contentWidth * 0.82f).dp,
+                    height = (contentHeight * 0.4f).dp,
+                    alignment = Alignment.CenterEnd
+                )
                 TeamCarImage(
                     constructorId = constructorId,
                     modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp)
@@ -1258,12 +1242,6 @@ private fun TeamDriverTile(
             .cornerRadius(metrics.dim(16f).toInt().coerceAtLeast(8).dp),
         contentAlignment = Alignment.Center
     ) {
-        WatermarkBackdrop(
-            constructorId = constructorId,
-            width = (tileWidth * 0.82f).dp,
-            height = metrics.dim(96f).dp,
-            alignment = Alignment.Center
-        )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             DriverHelmetImage(
                 driverId = standing.driver.driverId,

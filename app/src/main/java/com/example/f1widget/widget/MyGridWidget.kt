@@ -155,7 +155,7 @@ private fun MyGridCard(
 ) {
     val driverId = driver.driver.driverId
     val teamId = team.constructor.constructorId
-    val driverPal = driverPalette(driverId, driver.constructors.firstOrNull()?.constructorId)
+    val driverPal = driverPalette(driverId, driver.currentConstructor?.constructorId)
     val teamPal = teamPalette(teamId)
     when {
         shape.short -> MyGridStrip(driver, team, driverPal, teamPal, state)
@@ -177,7 +177,7 @@ private fun MyGridStrip(
     val driverRank = rankLabel(driverStandingPosition(driver))
     val teamRank = rankLabel(constructorStandingPosition(team))
     val code = teamCode(team.constructor.constructorId, team.constructor.name)
-    val driverTeamId = driver.constructors.firstOrNull()?.constructorId
+    val driverTeamId = driver.currentConstructor?.constructorId
     val pad = metrics.dim(14f).toInt().coerceAtLeast(8)
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
@@ -197,15 +197,9 @@ private fun MyGridStrip(
     ) {
         WatermarkBackdrop(
             constructorId = driverTeamId,
-            width = (contentWidth * 0.42f).dp,
+            width = (helmet + pad).dp,
             height = (contentHeight * 1.6f).dp,
             alignment = Alignment.CenterStart
-        )
-        WatermarkBackdrop(
-            constructorId = team.constructor.constructorId,
-            width = (contentWidth * 0.42f).dp,
-            height = (contentHeight * 1.6f).dp,
-            alignment = Alignment.CenterEnd
         )
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = pad.dp),
@@ -273,7 +267,7 @@ private fun MyGridSplit(
     val driverTextWidth = (cardContentWidth - photo - metrics.dim(4f)).coerceAtLeast(22f)
     val teamCarWidth = (cardContentWidth * 0.94f).coerceAtLeast(32f)
     val teamCarHeight = (teamCarWidth / 4.44f).coerceAtLeast(8f)
-    val driverTeamId = driver.constructors.firstOrNull()?.constructorId
+    val driverTeamId = driver.currentConstructor?.constructorId
     val icon = metrics.dim(11f).coerceAtLeast(7f)
     val corner = metrics.dim(18f).toInt().coerceAtLeast(8)
     val teamPointsRowWidth = (cardContentWidth - if (state.offline) icon + metrics.dim(4f) else 0f)
@@ -288,7 +282,7 @@ private fun MyGridSplit(
             ) {
                 WatermarkBackdrop(
                     constructorId = driverTeamId,
-                    width = (cardContentWidth * 0.95f).dp,
+                    width = (photo + innerPad).dp,
                     height = (cardContentHeight * 0.85f).dp,
                     alignment = Alignment.CenterEnd
                 )
@@ -349,7 +343,7 @@ private fun MyGridSplit(
                 WatermarkBackdrop(
                     constructorId = team.constructor.constructorId,
                     width = (cardContentWidth * 0.95f).dp,
-                    height = (cardContentHeight * 0.82f).dp,
+                    height = (cardContentHeight * 0.42f).dp,
                     alignment = Alignment.Center
                 )
                 Column(
@@ -430,20 +424,20 @@ private fun MyGridBoard(
     val helmet = minOf(photoWidth * 0.95f, metrics.dim(120f)).coerceAtLeast(28f)
     val teamCarWidth = (photoWidth * 0.95f).coerceAtLeast(32f)
     val teamCarHeight = (teamCarWidth / 4.44f).coerceAtLeast(8f)
-    val driverTeamId = driver.constructors.firstOrNull()?.constructorId
+    val driverTeamId = driver.currentConstructor?.constructorId
     HeroCard(
         colors = listOf(driverPal.deep, Pal.Bg, teamPal.deep),
         dir = GradientDir.TO_B
     ) {
         WatermarkBackdrop(
             constructorId = driverTeamId,
-            width = (contentWidth * 0.62f).dp,
+            width = (photoWidth + pad).dp,
             height = (contentHeight * 0.46f).dp,
-            alignment = Alignment.TopEnd
+            alignment = Alignment.TopStart
         )
         WatermarkBackdrop(
             constructorId = team.constructor.constructorId,
-            width = (contentWidth * 0.66f).dp,
+            width = (photoWidth + pad).dp,
             height = (contentHeight * 0.44f).dp,
             alignment = Alignment.BottomEnd
         )

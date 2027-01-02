@@ -48,7 +48,7 @@ class DriversStandingsWidget : GlanceAppWidget() {
                 driverName(it.driver),
                 it.points,
                 driverId = it.driver.driverId,
-                constructorId = it.constructors.firstOrNull()?.constructorId
+                constructorId = it.currentConstructor?.constructorId
             )
         }
         provideContent {

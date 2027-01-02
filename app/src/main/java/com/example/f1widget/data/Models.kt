@@ -112,7 +112,10 @@ data class DriverStanding(
     val wins: String,
     @SerialName("Driver") val driver: Driver,
     @SerialName("Constructors") val constructors: List<Constructor> = emptyList()
-)
+) {
+    /** Jolpica lists constructors in order driven; the last one is the current team. */
+    val currentConstructor: Constructor? get() = constructors.lastOrNull()
+}
 
 @Serializable
 data class ConstructorStanding(
