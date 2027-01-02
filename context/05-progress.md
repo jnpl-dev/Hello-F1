@@ -160,3 +160,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: User feedback round: My Grid text larger and inset; picture sizes clamped and narrow threshold 260->220dp; Home shows favourite driver/team; tab, press and nav animations; animated P1 splash on cold launcher start. Caption under placed widgets is cached by vivo and cannot be changed from the app. Checked on vivo; widget resizing not exercised.
 
 - 2027-01-02: vivo returns true from requestPinAppWidget but shows nothing; the app now shows a help dialog with a shortcut to App settings ('Home screen shortcuts'), and declares INSTALL_SHORTCUT. Build and tests pass; NOT verified on the phone (install was rejected on the device).
+
+- 2027-01-02: Protect: app/src/main/res/inspos moved to design/inspos (gitignored), clean build passes. Local-only fonts/artwork backed up to Desktop/P1-assets-backup (104 files). No commit in origin/master..HEAD contains them. The GitHub repo (jnpl-dev/P1) is public. Nothing pushed.
