@@ -162,3 +162,4 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: vivo returns true from requestPinAppWidget but shows nothing; the app now shows a help dialog with a shortcut to App settings ('Home screen shortcuts'), and declares INSTALL_SHORTCUT. Build and tests pass; NOT verified on the phone (install was rejected on the device).
 
 - 2027-01-02: Protect: app/src/main/res/inspos moved to design/inspos (gitignored), clean build passes. Local-only fonts/artwork backed up to Desktop/P1-assets-backup (104 files). No commit in origin/master..HEAD contains them. The GitHub repo (jnpl-dev/P1) is public. Nothing pushed.
+- 2027-01-02: Part B fixes: a stale cached "next race" now rolls on to the following season race (widgets no longer flip to champion/final mid-season); reconfiguring a widget keeps its current choice; a forecast from another circuit is not shown; "Updated" follows the 12/24h setting. Build and tests pass.

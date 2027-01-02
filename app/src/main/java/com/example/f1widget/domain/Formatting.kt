@@ -75,9 +75,7 @@ fun formatDayTime(instant: Instant): String =
     DateTimeFormatter.ofPattern(if (use24HourTime) "EEE HH:mm" else "EEE h:mm a", Locale.getDefault())
         .format(instant.atZone(ZoneId.systemDefault()))
 
-fun formatUpdatedShort(instant: Instant): String =
-    DateTimeFormatter.ofPattern("EEE HH:mm", Locale.getDefault())
-        .format(instant.atZone(ZoneId.systemDefault()))
+fun formatUpdatedShort(instant: Instant): String = formatDayTime(instant)
 
 fun formatWeekdayShort(instant: Instant): String =
     DateTimeFormatter.ofPattern("EEE", Locale.getDefault())

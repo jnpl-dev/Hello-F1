@@ -31,6 +31,7 @@ private object CacheKeys {
     val results = stringPreferencesKey("results")
     val qualifying = stringPreferencesKey("qualifying")
     val weather = stringPreferencesKey("weather")
+    val weatherCircuit = stringPreferencesKey("weather_circuit")
     val updatedAt = longPreferencesKey("updated_at")
     val favouriteDriver = stringPreferencesKey("favourite_driver")
     val favouriteConstructor = stringPreferencesKey("favourite_constructor")
@@ -83,6 +84,15 @@ internal suspend fun attempt(failures: MutableList<Exception>, fetch: suspend ()
         null
     }
 
+/**
+ * The API's next race, plus the rest of the cached season from yesterday on, so a stale "next race"
+ * (offline after a weekend) rolls on to the following one instead of looking like the season ended.
+ */
+internal fun upcomingRaces(next: List<Race>, season: List<Race>, today: LocalDate): List<Race> {
+    val from = today.minusDays(1).toString()
+    return (next + season.filter { it.date >= from }).distinctBy { it.season to it.round }
+}
+
 internal fun hasStandings(response: F1Response): Boolean =
     response.mrData.standingsTable?.standingsLists.orEmpty()
         .any { it.driverStandings.isNotEmpty() || it.constructorStandings.isNotEmpty() }
@@ -125,7 +135,10 @@ class Repository(
             results?.takeIf { !it.second.mrData.raceTable?.races.isNullOrEmpty() }
                 ?.let { prefs[CacheKeys.results] = it.first }
             qualifying?.let { prefs[CacheKeys.qualifying] = it.first }
-            weather?.let { prefs[CacheKeys.weather] = it }
+            weather?.let { (circuit, raw) ->
+                prefs[CacheKeys.weather] = raw
+                prefs[CacheKeys.weatherCircuit] = circuit
+            }
             if (failures.isEmpty()) {
                 prefs[CacheKeys.updatedAt] = System.currentTimeMillis()
                 prefs.remove(CacheKeys.refreshFailed)
@@ -159,8 +172,17 @@ class Repository(
 
     private fun toSnapshot(prefs: Preferences): WidgetSnapshot {
         use24HourTime = prefs[CacheKeys.use24Hour] ?: true
+        val season = decode(prefs[CacheKeys.season])?.mrData?.raceTable?.races.orEmpty()
+        val races = upcomingRaces(
+            decode(prefs[CacheKeys.races])?.mrData?.raceTable?.races.orEmpty(), season, LocalDate.now()
+        )
+        // A forecast kept from an earlier circuit must not be shown for the next one.
+        val circuit = nextSession(races, Instant.now())?.let { next ->
+            races.firstOrNull { race -> scheduleFor(race).any { it == next } }?.circuit?.circuitId
+        }
+        val weatherMatches = prefs[CacheKeys.weatherCircuit].let { it == null || circuit == null || it == circuit }
         return WidgetSnapshot(
-            races = decode(prefs[CacheKeys.races])?.mrData?.raceTable?.races.orEmpty(),
+            races = races,
             driverStandings = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable
                 ?.standingsLists?.firstOrNull()?.driverStandings.orEmpty(),
             constructorStandings = decode(prefs[CacheKeys.constructorStandings])?.mrData
@@ -168,7 +190,7 @@ class Repository(
             lastRace = decode(prefs[CacheKeys.results])?.mrData?.raceTable?.races?.firstOrNull(),
             qualifyingRace = decode(prefs[CacheKeys.qualifying])?.mrData?.raceTable
                 ?.races?.firstOrNull(),
-            weather = prefs[CacheKeys.weather]?.let { raw ->
+            weather = prefs[CacheKeys.weather]?.takeIf { weatherMatches }?.let { raw ->
                 runCatching { json.decodeFromString<WeatherResponse>(raw) }.getOrNull()
             },
             updatedAt = prefs[CacheKeys.updatedAt]?.let { Instant.ofEpochMilli(it) },
@@ -177,13 +199,14 @@ class Repository(
             refreshFailed = prefs[CacheKeys.refreshFailed] ?: false,
             refreshError = prefs[CacheKeys.refreshError],
             standingsSeason = decode(prefs[CacheKeys.driverStandings])?.mrData?.standingsTable?.season,
-            seasonRaces = decode(prefs[CacheKeys.season])?.mrData?.raceTable?.races.orEmpty(),
+            seasonRaces = season,
             use24Hour = use24HourTime,
             teamAccent = prefs[CacheKeys.teamAccent] ?: false
         )
     }
 
-    private suspend fun fetchWeatherFor(racesJson: String?): String? {
+    /** Circuit id to raw forecast. */
+    private suspend fun fetchWeatherFor(racesJson: String?): Pair<String, String>? {
         val races = decode(racesJson)?.mrData?.raceTable?.races.orEmpty()
         val now = Instant.now()
         val session = nextSession(races, now) ?: return null
@@ -193,7 +216,8 @@ class Repository(
         } ?: return null
         val latitude = race.circuit?.location?.lat ?: return null
         val longitude = race.circuit?.location?.longitude ?: return null
-        return runCatching { api.fetchWeather(latitude, longitude) }.getOrNull()
+        val id = race.circuit.circuitId
+        return runCatching { id to api.fetchWeather(latitude, longitude) }.getOrNull()
     }
 
     suspend fun races(): List<Race> =

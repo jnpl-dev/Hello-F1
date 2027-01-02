@@ -25,6 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +37,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.lifecycle.lifecycleScope
 import com.example.f1widget.data.Repository
 import com.example.f1widget.domain.driverName
@@ -53,6 +57,7 @@ import com.example.f1widget.widget.FavouriteChoice
 import com.example.f1widget.widget.FavouriteDriverWidget
 import com.example.f1widget.widget.FavouriteTeamWidget
 import com.example.f1widget.widget.MyGridWidget
+import com.example.f1widget.widget.myGridChoice
 import com.example.f1widget.widget.myGridChoiceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -116,18 +121,34 @@ class WidgetConfigActivity : ComponentActivity() {
         enableEdgeToEdge(dark, dark)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Background, surface = Surface)) {
-                Setup(kind) { choice -> confirm(appWidgetId, kind, choice) }
+                Setup(appWidgetId, kind) { choice -> confirm(appWidgetId, kind, choice) }
                 if (pinHelp) PinHelpDialog { pinHelp = false }
             }
         }
     }
 
     @Composable
-    private fun Setup(kind: WidgetKind, onConfirm: (String?) -> Unit) {
-        val snapshot by Repository(applicationContext).snapshots.collectAsState(null)
+    private fun Setup(appWidgetId: Int, kind: WidgetKind, onConfirm: (String?) -> Unit) {
+        val snapshots = remember { Repository(applicationContext).snapshots }
+        val snapshot by snapshots.collectAsState(null)
         var driverChoice by rememberSaveable { mutableStateOf<String?>(null) }
         var teamChoice by rememberSaveable { mutableStateOf<String?>(null) }
         var teamsTab by rememberSaveable { mutableStateOf(false) }
+        var loaded by rememberSaveable { mutableStateOf(false) }
+        // Reconfiguring starts from what the widget shows now, so confirming changes nothing.
+        LaunchedEffect(Unit) {
+            if (loaded || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return@LaunchedEffect
+            val stored = runCatching {
+                val id = GlanceAppWidgetManager(applicationContext).getGlanceIdBy(appWidgetId)
+                getAppWidgetState(applicationContext, PreferencesGlanceStateDefinition, id)[FavouriteChoice]
+            }.getOrNull()
+            when (kind) {
+                WidgetKind.MY_GRID -> myGridChoice(stored).let { driverChoice = it.first; teamChoice = it.second }
+                WidgetKind.FAVOURITE_DRIVER -> driverChoice = stored
+                else -> teamChoice = stored
+            }
+            loaded = true
+        }
         val showTeams = kind == WidgetKind.FAVOURITE_TEAM || (kind == WidgetKind.MY_GRID && teamsTab)
         val choice = when (kind) {
             WidgetKind.MY_GRID -> myGridChoiceOf(driverChoice, teamChoice)
