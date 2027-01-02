@@ -88,9 +88,10 @@ private fun PodiumWinnerCard(race: Race, winner: RaceResult, state: WidgetState)
         ) {
             WatermarkBackdrop(
                 constructorId = winner.constructor.constructorId,
-                width = (helmetSize + pad).dp,
-                height = (contentHeight * 1.8f).dp,
-                alignment = Alignment.CenterEnd
+                width = (helmetSize * 0.95f).dp,
+                height = (helmetSize * 0.95f).dp,
+                alignment = Alignment.CenterEnd,
+                endInset = (pad + helmetSize * 0.65f).dp
             )
             Row(
                 modifier = GlanceModifier.fillMaxSize().padding(pad.dp),
@@ -180,9 +181,9 @@ private fun PodiumWinnerCard(race: Race, winner: RaceResult, state: WidgetState)
         ) {
             WatermarkBackdrop(
                 constructorId = winner.constructor.constructorId,
-                width = (contentWidth * 0.98f).dp,
-                height = (contentHeight * 0.36f).dp,
-                alignment = Alignment.Center
+                width = (contentWidth * 0.4f).dp,
+                height = (contentWidth * 0.4f).dp,
+                alignment = Alignment.BottomEnd
             )
             if (number.isNotEmpty()) {
                 Box(
@@ -280,7 +281,7 @@ private fun PodiumBarsCard(race: Race, podium: List<RaceResult>, state: WidgetSt
     val spacing = metrics.dim(4f)
     val remaining = (contentHeight - headerHeight - spacing).coerceAtLeast(40f)
     val compactBars = remaining < 110f
-    val helmetHeight = (remaining * if (compactBars) 0.48f else 0.40f).coerceIn(22f, 72f)
+    val helmetHeight = (remaining * 0.5f).coerceIn(22f, minOf(110f, barWidth).coerceAtLeast(22f))
     val barMaxHeight = (remaining - helmetHeight - metrics.dim(2f)).coerceAtLeast(24f)
     val p1BarHeight = barMaxHeight
     val p2BarHeight = barMaxHeight * 0.9f

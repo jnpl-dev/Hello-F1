@@ -57,14 +57,14 @@ class DriversStandingsWidget : GlanceAppWidget() {
                 state.loading -> LoadingForShape(shape)
                 state.error -> ErrorForShape(shape, state.errorNoConnection)
                 rows.isEmpty() -> EmptyDataCard(
-                    label = "DRIVERS",
+                    label = "Formula 1 Driver Standings",
                     title = "Standings unavailable",
                     message = "No drivers' championship standings in the latest data.",
                     state = state,
                     shape = shape
                 )
                 else -> StandingsCard(
-                    label = "DRIVERS",
+                    label = "Formula 1 Driver Standings",
                     rows = rows,
                     isDrivers = true,
                     offSeason = offSeason,
@@ -100,14 +100,14 @@ class TeamsStandingsWidget : GlanceAppWidget() {
                 state.loading -> LoadingForShape(shape)
                 state.error -> ErrorForShape(shape, state.errorNoConnection)
                 rows.isEmpty() -> EmptyDataCard(
-                    label = "TEAMS",
+                    label = "Formula 1 Team Standings",
                     title = "Standings unavailable",
                     message = "No constructors' championship standings in the latest data.",
                     state = state,
                     shape = shape
                 )
                 else -> StandingsCard(
-                    label = "TEAMS",
+                    label = "Formula 1 Team Standings",
                     rows = rows,
                     isDrivers = false,
                     offSeason = offSeason,

@@ -11,6 +11,8 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.height
+import androidx.glance.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.glance.layout.width
 import com.example.f1widget.R
 
@@ -216,11 +218,13 @@ fun WatermarkBackdrop(
     constructorId: String?,
     width: Dp,
     height: Dp,
-    alignment: Alignment = Alignment.CenterEnd
+    alignment: Alignment = Alignment.CenterEnd,
+    startInset: Dp = 0.dp,
+    endInset: Dp = 0.dp
 ) {
     if (teamWatermarkRes(constructorId) == null) return
     Box(
-        modifier = GlanceModifier.fillMaxSize(),
+        modifier = GlanceModifier.fillMaxSize().padding(start = startInset, end = endInset),
         contentAlignment = alignment
     ) {
         TeamWatermarkImage(

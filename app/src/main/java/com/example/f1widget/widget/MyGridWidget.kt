@@ -26,6 +26,7 @@ import com.example.f1widget.MainActivity
 import com.example.f1widget.data.ConstructorStanding
 import com.example.f1widget.data.DriverStanding
 import com.example.f1widget.data.Repository
+import com.example.f1widget.domain.driverName
 import com.example.f1widget.work.ensureRefreshScheduled
 import java.time.Instant
 
@@ -197,9 +198,10 @@ private fun MyGridStrip(
     ) {
         WatermarkBackdrop(
             constructorId = driverTeamId,
-            width = (helmet + pad).dp,
-            height = (contentHeight * 1.6f).dp,
-            alignment = Alignment.CenterStart
+            width = (helmet * 1.2f).dp,
+            height = (contentHeight * 1.4f).dp,
+            alignment = Alignment.CenterStart,
+            startInset = (pad + helmet * 0.6f).dp
         )
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(horizontal = pad.dp),
@@ -227,12 +229,6 @@ private fun MyGridStrip(
                 WidgetIcon(WIcon.CLOUD_OFF, icon.dp, Pal.Secondary)
                 Spacer(GlanceModifier.width(metrics.dim(4f).dp))
             }
-            TeamCarImage(
-                constructorId = team.constructor.constructorId,
-                modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp),
-                fallbackLabel = code
-            )
-            Spacer(GlanceModifier.width(gap.dp))
             F1Text(
                 "$code · $teamRank",
                 size = 16f,
@@ -241,6 +237,12 @@ private fun MyGridStrip(
                 maxWidth = teamTextWidth,
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight()
+            )
+            Spacer(GlanceModifier.width(gap.dp))
+            TeamCarImage(
+                constructorId = team.constructor.constructorId,
+                modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp),
+                fallbackLabel = code
             )
         }
     }
@@ -282,15 +284,22 @@ private fun MyGridSplit(
             ) {
                 WatermarkBackdrop(
                     constructorId = driverTeamId,
-                    width = (photo + innerPad).dp,
-                    height = (cardContentHeight * 0.85f).dp,
-                    alignment = Alignment.CenterEnd
+                    width = (photo * 0.9f).dp,
+                    height = (photo * 0.9f).dp,
+                    alignment = Alignment.CenterStart,
+                    startInset = (innerPad + photo * 0.65f).dp
                 )
                 Row(
                     modifier = GlanceModifier.fillMaxSize().padding(innerPad.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = GlanceModifier.defaultWeight()) {
+                    DriverHelmetImage(
+                        driverId = driver.driver.driverId,
+                        size = photo.dp,
+                        fallbackLabel = "DRV"
+                    )
+                    Spacer(GlanceModifier.width(metrics.dim(4f).dp))
+                    Column(modifier = GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.End) {
                         F1Text("MY DRIVER", 10f, driverPal.tint, bold = true, italic = false, lineHeight = 14f, maxWidth = driverTextWidth, maxLines = 1)
                         Spacer(GlanceModifier.height(metrics.dim(2f).dp))
                         F1Text(
@@ -325,12 +334,6 @@ private fun MyGridSplit(
                             )
                         }
                     }
-                    Spacer(GlanceModifier.width(metrics.dim(4f).dp))
-                    DriverHelmetImage(
-                        driverId = driver.driver.driverId,
-                        size = photo.dp,
-                        fallbackLabel = "DRV"
-                    )
                 }
             }
             Spacer(GlanceModifier.width(gap.dp))
@@ -342,9 +345,9 @@ private fun MyGridSplit(
             ) {
                 WatermarkBackdrop(
                     constructorId = team.constructor.constructorId,
-                    width = (cardContentWidth * 0.95f).dp,
-                    height = (cardContentHeight * 0.42f).dp,
-                    alignment = Alignment.Center
+                    width = (cardContentWidth * 0.45f).dp,
+                    height = (cardContentWidth * 0.45f).dp,
+                    alignment = Alignment.TopEnd
                 )
                 Column(
                     modifier = GlanceModifier.fillMaxSize().padding(innerPad.dp)
@@ -361,7 +364,7 @@ private fun MyGridSplit(
                     Spacer(GlanceModifier.defaultWeight())
                     Box(
                         modifier = GlanceModifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.CenterEnd
                     ) {
                         TeamCarImage(
                             constructorId = team.constructor.constructorId,
@@ -416,167 +419,55 @@ private fun MyGridBoard(
     val pad = metrics.dim(12f).toInt().coerceAtLeast(6)
     val contentWidth = metrics.innerWidth(pad)
     val contentHeight = metrics.innerHeight(pad)
-    val gap = metrics.dim(if (contentWidth < 240f) 8f else 12f)
-    val rowGap = metrics.dim(8f)
-    val photoWidth = (contentWidth * if (contentWidth < 240f) 0.50f else 0.36f).coerceAtLeast(40f)
-    val textWidth = (contentWidth - photoWidth - gap).coerceAtLeast(40f)
-    val numberWidth = (textWidth * 0.48f).coerceAtLeast(24f)
-    val helmet = minOf(photoWidth * 0.95f, metrics.dim(120f)).coerceAtLeast(28f)
-    val teamCarWidth = (photoWidth * 0.95f).coerceAtLeast(32f)
-    val teamCarHeight = (teamCarWidth / 4.44f).coerceAtLeast(8f)
+    val half = ((contentHeight - metrics.dim(18f)) / 2f).coerceAtLeast(40f)
+    val helmet = minOf(half * 0.76f, contentWidth * 0.34f).coerceAtLeast(28f)
+    val logo = (helmet * 0.6f).coerceAtLeast(20f)
+    val driverText = (contentWidth - helmet - logo - metrics.dim(8f)).coerceAtLeast(40f)
+    val carWidth = minOf(contentWidth * 0.72f, half * 0.6f * 4.44f).coerceAtLeast(48f)
+    val carHeight = (carWidth / 4.44f).coerceAtLeast(10f)
+    val teamText = (contentWidth - logo - metrics.dim(8f)).coerceAtLeast(40f)
     val driverTeamId = driver.currentConstructor?.constructorId
+    val teamId = team.constructor.constructorId
     HeroCard(
         colors = listOf(driverPal.deep, Pal.Bg, teamPal.deep),
         dir = GradientDir.TO_B
     ) {
-        WatermarkBackdrop(
-            constructorId = driverTeamId,
-            width = (photoWidth + pad).dp,
-            height = (contentHeight * 0.46f).dp,
-            alignment = Alignment.TopStart
-        )
-        WatermarkBackdrop(
-            constructorId = team.constructor.constructorId,
-            width = (photoWidth + pad).dp,
-            height = (contentHeight * 0.44f).dp,
-            alignment = Alignment.BottomEnd
-        )
-        Column(
-            modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
-        ) {
-        Box(
-            modifier = GlanceModifier.fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            F1Text("MY GRID", 11f, Pal.Muted, bold = true, italic = false, maxWidth = contentWidth, maxLines = 1)
-        }
-        Spacer(GlanceModifier.height(rowGap.dp))
-        Row(
-            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = GlanceModifier.width(photoWidth.dp).fillMaxHeight(),
-                contentAlignment = Alignment.Center
-            ) {
-                DriverHelmetImage(
-                    driverId = driver.driver.driverId,
-                    size = helmet.dp,
-                    fallbackLabel = "DRV"
-                )
+        Column(modifier = GlanceModifier.fillMaxSize().padding(pad.dp)) {
+            Box(modifier = GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                F1Text("MY GRID", 11f, Pal.Muted, bold = true, italic = false, maxWidth = contentWidth, maxLines = 1)
             }
-            Spacer(GlanceModifier.width(gap.dp))
-            Column(modifier = GlanceModifier.defaultWeight()) {
-                F1Text(
-                    "MY DRIVER · $driverRank",
-                    11f,
-                    driverPal.tint,
-                    bold = true,
-                    italic = false,
-                    maxWidth = textWidth,
-                    maxLines = 1
-                )
-                Spacer(GlanceModifier.height(metrics.dim(4f).dp))
-                F1Text(
-                    text = "${driver.driver.givenName} ${driver.driver.familyName}".trim(),
-                    size = 22f,
-                    color = Pal.Text,
-                    lineHeight = 26f,
-                    maxWidth = textWidth,
-                    maxLines = 2
-                )
-                Spacer(GlanceModifier.height(metrics.dim(8f).dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    F1Text(
-                        number,
-                        28f,
-                        Pal.Text,
-                        lineHeight = 32f,
-                        maxWidth = numberWidth,
-                        maxLines = 1
-                    )
-                    Spacer(GlanceModifier.width(metrics.dim(8f).dp))
-                    F1Text(
-                        "${driver.points} pts",
-                        13f,
-                        Pal.Secondary,
-                        bold = true,
-                        italic = false,
-                        lineHeight = 18f,
-                        maxWidth = (textWidth - numberWidth - metrics.dim(8f)).coerceAtLeast(24f),
-                        maxLines = 1
-                    )
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DriverHelmetImage(driverId = driver.driver.driverId, size = helmet.dp, fallbackLabel = "DRV")
+                TeamWatermarkImage(driverTeamId, GlanceModifier.width(logo.dp).height(logo.dp))
+                Column(
+                    modifier = GlanceModifier.defaultWeight(),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    F1Text("MY DRIVER · $driverRank", 11f, driverPal.tint, italic = false, maxWidth = driverText)
+                    F1Text(driverName(driver.driver), 22f, Pal.Text, lineHeight = 26f, maxWidth = driverText, maxLines = 2)
+                    F1Text(number, 28f, Pal.Text, lineHeight = 32f, maxWidth = driverText)
+                    F1Text("${driver.points} pts", 13f, Pal.Secondary, italic = false, lineHeight = 18f, maxWidth = driverText)
                 }
             }
-        }
-        Spacer(GlanceModifier.height(gap.dp))
-        Row(
-            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = GlanceModifier.defaultWeight()) {
-                F1Text(
-                    "MY TEAM · $teamRank",
-                    11f,
-                    teamPal.tint,
-                    bold = true,
-                    italic = false,
-                    maxWidth = textWidth,
-                    maxLines = 1
-                )
-                Spacer(GlanceModifier.height(metrics.dim(4f).dp))
-                F1Text(
-                    text = team.constructor.name,
-                    size = 22f,
-                    color = Pal.Text,
-                    lineHeight = 26f,
-                    maxWidth = textWidth,
-                    maxLines = 2
-                )
-                Spacer(GlanceModifier.height(metrics.dim(8f).dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    F1Text(
-                        teamCode(team.constructor.constructorId, team.constructor.name),
-                        28f,
-                        Pal.Text,
-                        lineHeight = 32f,
-                        maxWidth = numberWidth,
-                        maxLines = 1
-                    )
-                    Spacer(GlanceModifier.width(metrics.dim(8f).dp))
-                    F1Text(
-                        "${team.points} pts",
-                        13f,
-                        Pal.Secondary,
-                        bold = true,
-                        italic = false,
-                        lineHeight = 18f,
-                        maxWidth = (textWidth - numberWidth - metrics.dim(8f)).coerceAtLeast(24f),
-                        maxLines = 1
-                    )
+            Row(modifier = GlanceModifier.fillMaxWidth()) {
+                Column(modifier = GlanceModifier.defaultWeight()) {
+                    F1Text("MY TEAM · $teamRank", 11f, teamPal.tint, italic = false, maxWidth = teamText)
+                    F1Text(team.constructor.name, 22f, Pal.Text, lineHeight = 26f, maxWidth = teamText)
+                    F1Text("${team.points} pts", 13f, Pal.Secondary, italic = false, lineHeight = 18f, maxWidth = teamText)
                 }
+                TeamWatermarkImage(teamId, GlanceModifier.width(logo.dp).height(logo.dp))
             }
-            Spacer(GlanceModifier.width(gap.dp))
             Box(
-                modifier = GlanceModifier.width(photoWidth.dp).fillMaxHeight(),
-                contentAlignment = Alignment.Center
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                contentAlignment = Alignment.BottomEnd
             ) {
-                TeamCarImage(
-                    constructorId = team.constructor.constructorId,
-                    modifier = GlanceModifier.width(teamCarWidth.dp).height(teamCarHeight.dp)
-                )
+                TeamCarImage(constructorId = teamId, modifier = GlanceModifier.width(carWidth.dp).height(carHeight.dp))
             }
-        }
             if (state.offline) {
-                Spacer(GlanceModifier.height(metrics.dim(4f).dp))
-                Box(modifier = GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    OfflineIndicator(
-                        state.offlineUpdated,
-                        Pal.Muted,
-                        10,
-                        metrics.dim(12f).toInt().coerceAtLeast(8)
-                    )
-                }
+                OfflineIndicator(state.offlineUpdated, Pal.Muted, 10, metrics.dim(12f).toInt().coerceAtLeast(8))
             }
         }
     }

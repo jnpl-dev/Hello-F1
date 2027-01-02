@@ -71,9 +71,10 @@ private fun LeaderCard(leader: DriverStanding, state: WidgetState) {
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (helmet + pad).dp,
-            height = (contentHeight * 0.95f).dp,
-            alignment = Alignment.CenterEnd
+            width = (helmet * 0.95f).dp,
+            height = (helmet * 0.95f).dp,
+            alignment = Alignment.CenterEnd,
+            endInset = (pad + helmet * 0.65f).dp
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)
@@ -162,9 +163,10 @@ private fun ChampionCard(leader: DriverStanding, state: WidgetState) {
     ) {
         WatermarkBackdrop(
             constructorId = constructorId,
-            width = (helmet + pad).dp,
-            height = (contentHeight * 0.95f).dp,
-            alignment = Alignment.CenterEnd
+            width = (helmet * 0.95f).dp,
+            height = (helmet * 0.95f).dp,
+            alignment = Alignment.CenterEnd,
+            endInset = (pad + helmet * 0.65f).dp
         )
         Column(
             modifier = GlanceModifier.fillMaxSize().padding(pad.dp)

@@ -150,3 +150,5 @@ Append one entry per task: date, task, files changed, verification result, open 
 - 2027-01-02: Caption under placed widgets: not hideable from the app. vivo caches it at placement (blanking the application label and bumping versionCode did not change it); the picker uses the launcher label 'P1'.
 
 - 2027-01-02: Picker: descriptions plus previewLayout and plain-shape previewImage for all 11 widgets. vivo shows previewImage and descriptions, ignores previewLayout.
+
+- 2027-01-02: Widget changes: 'Formula 1 Driver/Team Standings' titles ('Final standings' only when season over, unchanged logic), podium defaults to 4x3 with bigger helmets, logos beside helmets/cars, My Grid driver start/end layout, full driver names. Verified on vivo for placed widgets.
