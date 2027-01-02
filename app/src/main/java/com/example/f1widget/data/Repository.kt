@@ -10,8 +10,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.f1widget.domain.nextSession
 import com.example.f1widget.domain.scheduleFor
+import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
@@ -51,6 +53,21 @@ data class WidgetSnapshot(
             qualifyingRace != null || weather != null
 }
 
+/** A 404 means "not published yet" (off-season), not a failure. */
+internal suspend fun attempt(failures: MutableList<Exception>, fetch: suspend () -> String): String? =
+    try {
+        fetch()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        if ((e as? HttpException)?.code != 404) failures += e
+        null
+    }
+
+internal fun hasStandings(response: F1Response): Boolean =
+    response.mrData.standingsTable?.standingsLists.orEmpty()
+        .any { it.driverStandings.isNotEmpty() || it.constructorStandings.isNotEmpty() }
+
 class Repository(
     context: Context,
     private val api: JolpicaApi = JolpicaApi()
@@ -58,33 +75,43 @@ class Repository(
     private val appContext = context.applicationContext
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Each source stands alone: one failure never discards what the others returned.
     suspend fun refresh() {
-        val races = api.fetchRaces()
-        delay(300)
-        val driverStandings = api.fetchDriverStandings()
-        delay(300)
-        val constructorStandings = api.fetchConstructorStandings()
-        delay(300)
-        val results = api.fetchLastResults()
-        delay(300)
-        val qualifying = api.fetchNextQualifying()
-        delay(300)
-        val weather = fetchWeatherFor(races)
-        val updatedAt = System.currentTimeMillis()
+        val failures = mutableListOf<Exception>()
+        suspend fun source(fetch: suspend () -> String): Pair<String, F1Response>? {
+            val raw = attempt(failures, fetch)
+            delay(300)
+            if (raw == null) return null
+            val decoded = decode(raw)
+            if (decoded == null) failures += IOException("Unreadable Jolpica response")
+            return decoded?.let { raw to it }
+        }
+        val races = source(api::fetchRaces)
+        val driverStandings = source(api::fetchDriverStandings)
+        val constructorStandings = source(api::fetchConstructorStandings)
+        val results = source(api::fetchLastResults)
+        val qualifying = source(api::fetchNextQualifying)
+        val weather = fetchWeatherFor(races?.first ?: prefs()[CacheKeys.races])
 
         appContext.cacheDataStore.edit { prefs ->
-            prefs[CacheKeys.races] = races
-            prefs[CacheKeys.driverStandings] = driverStandings
-            prefs[CacheKeys.constructorStandings] = constructorStandings
-            prefs[CacheKeys.results] = results
-            prefs[CacheKeys.qualifying] = qualifying
-            if (weather != null) {
-                prefs[CacheKeys.weather] = weather
+            races?.let { prefs[CacheKeys.races] = it.first }
+            // Off-season returns empty standings; keep last season's until new ones exist.
+            driverStandings?.takeIf { hasStandings(it.second) }
+                ?.let { prefs[CacheKeys.driverStandings] = it.first }
+            constructorStandings?.takeIf { hasStandings(it.second) }
+                ?.let { prefs[CacheKeys.constructorStandings] = it.first }
+            results?.takeIf { !it.second.mrData.raceTable?.races.isNullOrEmpty() }
+                ?.let { prefs[CacheKeys.results] = it.first }
+            qualifying?.let { prefs[CacheKeys.qualifying] = it.first }
+            weather?.let { prefs[CacheKeys.weather] = it }
+            if (failures.isEmpty()) {
+                prefs[CacheKeys.updatedAt] = System.currentTimeMillis()
+                prefs.remove(CacheKeys.refreshFailed)
+                prefs.remove(CacheKeys.refreshError)
             }
-            prefs[CacheKeys.updatedAt] = updatedAt
-            prefs.remove(CacheKeys.refreshFailed)
-            prefs.remove(CacheKeys.refreshError)
         }
+        // Callers mark the refresh as failed; prefer IOException so it reads as "network".
+        (failures.firstOrNull { it is IOException } ?: failures.firstOrNull())?.let { throw it }
     }
 
     suspend fun markRefreshFailed(network: Boolean = false) {
@@ -116,7 +143,7 @@ class Repository(
         )
     }
 
-    private suspend fun fetchWeatherFor(racesJson: String): String? {
+    private suspend fun fetchWeatherFor(racesJson: String?): String? {
         val races = decode(racesJson)?.mrData?.raceTable?.races.orEmpty()
         val now = Instant.now()
         val session = nextSession(races, now) ?: return null

@@ -10,6 +10,8 @@ private const val BASE_URL = "https://api.jolpi.ca/ergast/f1/"
 private const val WEATHER_BASE_URL = "https://api.open-meteo.com/v1/forecast"
 private const val USER_AGENT = "F1Widget/1.0"
 
+class HttpException(val code: Int, message: String) : IOException(message)
+
 class JolpicaApi(
     private val client: OkHttpClient = OkHttpClient(),
     private val baseUrl: String = BASE_URL
@@ -50,7 +52,7 @@ class JolpicaApi(
 
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
-                throw IOException("Jolpica request failed: HTTP ${response.code} for $path")
+                throw HttpException(response.code, "Jolpica request failed: HTTP ${response.code} for $path")
             }
             response.body.string()
         }
