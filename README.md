@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.svg" alt="P1 logo" width="144"></p>
+
 # P1
 
 An Android app and set of home screen widgets for following a Formula season: the next race, session times, standings and results.
@@ -5,8 +7,8 @@ An Android app and set of home screen widgets for following a Formula season: th
 This is a personal, non-commercial project. It is unofficial and not affiliated with or endorsed by Formula 1, the FIA or any team.
 
 <p>
-  <img src="docs/images/home.png" alt="Home screen with the next race, track map and countdown" width="300">
-  <img src="docs/images/calendar.png" alt="2027 calendar" width="300">
+  <img src="docs/images/home.png" alt="Home screen with the next race, track map and countdown" width="260">
+  <img src="docs/images/calendar.png" alt="2027 calendar" width="260">
 </p>
 
 ## What it does
