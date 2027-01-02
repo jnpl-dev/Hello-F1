@@ -43,6 +43,7 @@ import com.example.f1widget.ui.Card
 import com.example.f1widget.ui.Label
 import com.example.f1widget.ui.Muted
 import com.example.f1widget.ui.Pill
+import com.example.f1widget.ui.PinHelpDialog
 import com.example.f1widget.ui.Surface
 import com.example.f1widget.ui.WidgetKind
 import com.example.f1widget.ui.WidgetPreview
@@ -51,6 +52,7 @@ import com.example.f1widget.widget.FavouriteDriverWidget
 import com.example.f1widget.widget.FavouriteTeamWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Stores what one placed widget shows; null follows the app favourite. */
@@ -87,6 +89,8 @@ class PinnedWidgetReceiver : BroadcastReceiver() {
 
 /** "Set up widget": shown by the launcher when adding or reconfiguring, and by the in-app Add button. */
 class WidgetConfigActivity : ComponentActivity() {
+    private var pinHelp by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
@@ -105,6 +109,7 @@ class WidgetConfigActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Background, surface = Surface)) {
                 Setup(kind) { choice -> confirm(appWidgetId, kind, choice) }
+                if (pinHelp) PinHelpDialog { pinHelp = false }
             }
         }
     }
@@ -152,12 +157,11 @@ class WidgetConfigActivity : ComponentActivity() {
     private fun confirm(appWidgetId: Int, kind: WidgetKind, choice: String?) {
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             // Opened from the app: ask the launcher to place it.
-            if (!pinWidget(this, kind, choice)) {
-                android.widget.Toast.makeText(
-                    this, "Long-press your home screen, choose Widgets, then P1.", android.widget.Toast.LENGTH_LONG
-                ).show()
+            val requested = pinWidget(this, kind, choice)
+            lifecycleScope.launch {
+                delay(PIN_WAIT_MS)
+                if (!requested || hasWindowFocus()) pinHelp = true else finish()
             }
-            finish()
             return
         }
         lifecycleScope.launch {

@@ -465,11 +465,11 @@ private fun Toggle(title: String, checked: Boolean, accent: Color, onChange: (Bo
 }
 
 @Composable
-fun WidgetsScreen(snapshot: WidgetSnapshot, accent: Color, note: String?, onAdd: (WidgetKind) -> Unit) = Screen {
+fun WidgetsScreen(snapshot: WidgetSnapshot, accent: Color, onAdd: (WidgetKind) -> Unit) = Screen {
     item {
         Column {
             Label("Widgets", 28, heading = true)
-            Label(note ?: "If nothing happens, long-press your home screen, choose Widgets, then P1.", 12, Muted)
+            Label("Or long-press your home screen, choose Widgets, then P1.", 12, Muted)
         }
     }
     items(WidgetKind.entries) { kind ->

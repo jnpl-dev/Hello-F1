@@ -65,6 +65,7 @@ import com.example.f1widget.ui.FavouritesScreen
 import com.example.f1widget.ui.HomeScreen
 import com.example.f1widget.ui.Label
 import com.example.f1widget.ui.Muted
+import com.example.f1widget.ui.PinHelpDialog
 import com.example.f1widget.ui.StandingsScreen
 import com.example.f1widget.ui.Surface
 import com.example.f1widget.ui.WidgetKind
@@ -93,7 +94,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var repository: Repository
     private var tab by mutableStateOf(AppTab.HOME)
     private var status by mutableStateOf<String?>(null)
-    private var widgetNote by mutableStateOf<String?>(null)
+    private var pinHelp by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,7 +136,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         BackHandler(tab != AppTab.HOME) { tab = AppTab.HOME }
-        LaunchedEffect(tab) { widgetNote = null }
+        if (pinHelp) PinHelpDialog { pinHelp = false }
         Column(Modifier.fillMaxSize().background(Background).safeDrawingPadding()) {
             val data = snapshot
             val accent = data?.favouriteConstructorId?.takeIf { data.teamAccent }
@@ -164,7 +165,7 @@ class MainActivity : ComponentActivity() {
                             onTeamAccent = { save { repository.setTeamAccent(it) } },
                             on24Hour = { save { repository.setUse24Hour(it) } }
                         )
-                        AppTab.WIDGETS -> WidgetsScreen(data, accent, widgetNote, ::addWidget)
+                        AppTab.WIDGETS -> WidgetsScreen(data, accent, ::addWidget)
                     } }
                 }
             }
@@ -264,8 +265,13 @@ class MainActivity : ComponentActivity() {
                 Intent(this, WidgetConfigActivity::class.java)
                     .putExtra(WidgetConfigActivity.EXTRA_KIND, kind.name)
             )
-        } else if (!pinWidget(this, kind, null)) {
-            widgetNote = "This launcher can't add it from the app. Long-press your home screen, choose Widgets, then P1."
+        } else {
+            val requested = pinWidget(this, kind, null)
+            lifecycleScope.launch {
+                // A confirmation sheet would have taken focus by now.
+                delay(PIN_WAIT_MS)
+                if (!requested || hasWindowFocus()) pinHelp = true
+            }
         }
     }
 
@@ -274,6 +280,8 @@ class MainActivity : ComponentActivity() {
         const val REFRESHING = "Refreshing…"
     }
 }
+
+const val PIN_WAIT_MS = 1500L
 
 /** Asks the launcher to pin [kind]; false when it cannot. [choice] is applied once it is placed. */
 fun pinWidget(context: android.content.Context, kind: WidgetKind, choice: String?): Boolean {
