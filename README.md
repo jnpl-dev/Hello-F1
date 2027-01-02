@@ -6,11 +6,6 @@ An Android app and set of home screen widgets for following a Formula season: th
 
 This is a personal, non-commercial project. It is unofficial and not affiliated with or endorsed by Formula 1, the FIA or any team.
 
-<p>
-  <img src="docs/images/home.png" alt="Home screen with the next race, track map and countdown" width="260">
-  <img src="docs/images/calendar.png" alt="2027 calendar" width="260">
-</p>
-
 ## What it does
 
 - **Home:** the next race with its track map, countdown and session times, plus your favourite driver and team.

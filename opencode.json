@@ -1,4 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["context/AGENTS.md"]
+  "instructions": ["context/AGENTS.md"],
+  "mcp": {
+    "subframe": {
+      "type": "remote",
+      "url": "https://mcp.subframe.com/mcp",
+      "enabled": true
+    }
+  }
 }
