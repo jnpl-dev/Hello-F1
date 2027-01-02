@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P1: race and grid widgets for Android</title>
+<meta name="description" content="A free, unofficial Android app and home screen widgets for following the racing season.">
+<link rel="icon" href="images/logo.svg">
+<style>
+@font-face{font-family:Saira;src:url(fonts/display_regular.ttf)}
+@font-face{font-family:Saira;src:url(fonts/display_wide.ttf);font-weight:700}
+body{margin:0;background:#0b0b12;color:#fff;font:1rem/1.6 Saira,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:2rem 1.25rem}
+h1,h2{font-style:italic;line-height:1.15}h1{font-size:2.2rem}h2{margin-top:3rem}
+a{color:#ff6b62}
+.button{display:inline-block;background:#d92b22;color:#fff;padding:.8rem 1.6rem;border-radius:999px;font-weight:700;text-decoration:none}
+.muted,footer{color:#a0a0ad;font-size:.9rem}
+.shots{display:flex;flex-wrap:wrap;gap:1rem}.shots img{width:min(320px,100%);height:auto;border-radius:24px}
+section.box{background:#15151e;border-radius:20px;padding:.25rem 1.25rem}
+footer{margin-top:3rem}
+</style>
+<main>
+<img src="images/logo.svg" alt="P1 logo" width="96" height="96">
+<h1>P1: the next race on your home screen</h1>
+<p>A free Android app with home screen widgets for the next race, session times, standings and results.</p>
+<p><a class="button" href="https://github.com/jnpl-dev/P1/releases/latest">Download the APK</a></p>
+<p class="muted">Android 8.0 or newer. Unofficial, not affiliated with or endorsed by Formula 1, the FIA or any team.</p>
+
+<div class="shots">
+<img src="images/app-home.png" width="630" height="1400" alt="Home screen with the next race, a track map, a countdown and favourite driver and team">
+<img src="images/app-standings.png" width="630" height="1400" alt="Team standings with a car for each team">
+</div>
+
+<h2>What you get</h2>
+<ul>
+<li>11 widgets, including countdown, race weekend, standings, podium, weather and My Grid.</li>
+<li>Your favourite driver and team, in the app and on widgets.</li>
+<li>The season calendar and past round results.</li>
+<li>Optional reminders an hour before qualifying and the race.</li>
+<li>Saved data stays readable when you are offline.</li>
+</ul>
+
+<h2>How to install</h2>
+<section class="box">
+<ol>
+<li>Tap <b>Download the APK</b> on your Android phone and open the file.</li>
+<li>If asked, allow your browser to install apps.</li>
+<li>Open P1, then add widgets from the app or your home screen's widget list.</li>
+</ol>
+<p><b>If Android blocks the install:</b> P1 is not registered under Google's
+<a href="https://developer.android.com/developer-verification">developer verification</a>. Where that is enforced,
+Android only installs it through its advanced option for unverified apps, which can include a waiting period.
+Follow the instructions your phone shows. Only continue if you trust where the file came from.</p>
+</section>
+
+<h2>Privacy</h2>
+<p>No account, ads or tracking. Your choices stay on your phone. The app contacts Jolpica for race data and Open-Meteo
+for weather at a circuit; like any web service, they can see your IP address. This page is hosted on GitHub Pages.</p>
+
+<h2>How it was built</h2>
+<p>A personal project, built with AI assistance.</p>
+<ul>
+<li><b>Problem:</b> check the next session and your favourites without opening an app.</li>
+<li><b>Stack:</b> Kotlin, Jetpack Compose, Jetpack Glance and WorkManager.</li>
+<li><b>Offline first:</b> widgets draw from saved data, and one failed source never erases the others.</li>
+<li><b>Off season:</b> a bundled calendar and last season's final standings fill the gap before round one.</li>
+<li><b>Design:</b> the public version uses its own artwork and a free font.</li>
+</ul>
+<p><a href="https://github.com/jnpl-dev/P1">Source code</a></p>
+
+<footer>
+Race data: <a href="https://github.com/jolpica/jolpica-f1">Jolpica F1</a> (CC BY-NC-SA 4.0).
+Weather: <a href="https://open-meteo.com">Open-Meteo</a>.
+Font: Saira (<a href="fonts/Saira-OFL.txt">OFL</a>). Circuit outlines: bacinger/f1-circuits (MIT).
+Cars and helmets are generated images.
+</footer>
+</main>
+</html>
