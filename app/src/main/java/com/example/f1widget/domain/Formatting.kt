@@ -43,17 +43,6 @@ fun sessionShortLabel(type: SessionType): String = when (type) {
     SessionType.RACE -> "Race"
 }
 
-fun toSessionLabel(type: SessionType): String = when (type) {
-    SessionType.FIRST_PRACTICE -> "TO FP1"
-    SessionType.SECOND_PRACTICE -> "TO FP2"
-    SessionType.THIRD_PRACTICE -> "TO FP3"
-    SessionType.SPRINT_QUALIFYING -> "TO SPRINT QUALI"
-    SessionType.SPRINT_SHOOTOUT -> "TO SHOOTOUT"
-    SessionType.SPRINT -> "TO SPRINT"
-    SessionType.QUALIFYING -> "TO QUALIFYING"
-    SessionType.RACE -> "TO THE RACE"
-}
-
 fun formatCountdown(now: Instant, start: Instant): String? {
     val remaining = timeRemaining(now, start) ?: return null
     val days = remaining.toDays()
@@ -77,10 +66,6 @@ fun formatDayTime(instant: Instant): String =
 
 fun formatUpdatedShort(instant: Instant): String = formatDayTime(instant)
 
-fun formatWeekdayShort(instant: Instant): String =
-    DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
-        .format(instant.atZone(ZoneId.systemDefault())).uppercase(Locale.getDefault())
-
 fun formatTemperature(temperatureC: Double): String =
     "${temperatureC.roundToInt()}°"
 
@@ -95,13 +80,5 @@ fun qualifyingStartOf(race: com.example.f1widget.data.Race): Instant? =
 
 fun driverName(driver: com.example.f1widget.data.Driver): String =
     "${driver.givenName} ${driver.familyName}".trim()
-
-fun driverCode(driver: com.example.f1widget.data.Driver): String =
-    driver.code?.takeIf { it.isNotBlank() }
-        ?: driver.familyName.take(3).uppercase(Locale.getDefault())
-
-fun winnerTime(result: RaceResult): String? =
-    result.time?.time?.takeIf { it.isNotBlank() }
-        ?: result.status?.takeIf { it.isNotBlank() }
 
 fun winsText(wins: String): String = if (wins == "1") "1 win" else "$wins wins"

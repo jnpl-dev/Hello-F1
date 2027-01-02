@@ -61,19 +61,6 @@ fun timeRemaining(now: Instant, start: Instant): Duration? {
     return if (remaining.isNegative || remaining.isZero) null else remaining
 }
 
-fun formatTimeRemaining(now: Instant, start: Instant): String? {
-    val remaining = timeRemaining(now, start) ?: return null
-    val days = remaining.toDays()
-    val hours = remaining.minusDays(days).toHours()
-    val minutes = remaining.minusDays(days).minusHours(hours).toMinutes()
-    return when {
-        days > 0 -> "in ${days}d ${hours}h"
-        hours > 0 -> "in ${hours}h ${minutes}m"
-        minutes > 0 -> "in ${minutes}m"
-        else -> "in <1m"
-    }
-}
-
 private fun parseInstant(date: String, time: String?): Instant? {
     if (time.isNullOrBlank()) return null
     return runCatching { Instant.parse("${date}T${time}") }.getOrNull()

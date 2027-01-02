@@ -1,8 +1,5 @@
 package com.example.f1widget.domain
 
-import com.example.f1widget.data.Driver
-import com.example.f1widget.data.RaceResult
-import com.example.f1widget.data.RaceTime
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,27 +33,4 @@ class FormattingTest {
         assertEquals("0%", formatPercent(0.0))
     }
 
-    @Test
-    fun driverCodeFallsBackToFamilyName() {
-        val withCode = Driver(driverId = "ham", code = "HAM", givenName = "Lewis", familyName = "Hamilton")
-        val withoutCode = Driver(driverId = "nor", code = " ", givenName = "Lando", familyName = "norris")
-        assertEquals("HAM", driverCode(withCode))
-        assertEquals("NOR", driverCode(withoutCode))
-    }
-
-    @Test
-    fun winnerTimeFallsBackToStatus() {
-        val withTime = RaceResult(
-            position = "1",
-            points = "25",
-            driver = Driver(driverId = "ver", givenName = "Max", familyName = "Verstappen"),
-            constructor = com.example.f1widget.data.Constructor(constructorId = "red_bull", name = "Red Bull"),
-            time = RaceTime(time = "1:32:45.123")
-        )
-        val withStatus = withTime.copy(time = null, status = "Finished")
-        val withoutEither = withTime.copy(time = null, status = null)
-        assertEquals("1:32:45.123", winnerTime(withTime))
-        assertEquals("Finished", winnerTime(withStatus))
-        assertNull(winnerTime(withoutEither))
-    }
 }

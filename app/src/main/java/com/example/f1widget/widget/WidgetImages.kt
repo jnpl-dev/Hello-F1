@@ -148,33 +148,6 @@ fun DriverHelmetImage(
 }
 
 @Composable
-fun TeamLogoImage(
-    constructorId: String?,
-    size: Dp,
-    modifier: GlanceModifier = GlanceModifier,
-    fallbackLabel: String = teamCode(constructorId)
-) {
-    val res = teamLogoRes(constructorId)
-    if (res != null) {
-        Image(
-            provider = ImageProvider(res),
-            contentDescription = null,
-            modifier = modifier.width(size).height(size),
-            contentScale = ContentScale.Fit
-        )
-    } else {
-        MediaSlot(
-            label = fallbackLabel,
-            shape = MediaShape.LOGO,
-            tone = MediaTone.WHITE,
-            modifier = modifier.width(size).height(size),
-            labelSize = 8f,
-            maxWidth = size.value * 0.72f
-        )
-    }
-}
-
-@Composable
 fun TeamCarImage(
     constructorId: String?,
     modifier: GlanceModifier = GlanceModifier,

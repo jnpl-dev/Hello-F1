@@ -1,12 +1,8 @@
-# How to use this folder
-1. Copy `context/` into the root of your Android Studio project.
-2. Create `opencode.json` in the project root (merge if one exists):
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "instructions": ["context/AGENTS.md"]
-}
-```
-3. Commit with Git, run `opencode` in the project root, pick a model with `/models`.
-4. First prompt: "Read context/AGENTS.md, then do the first unchecked task in context/04-tasks.md. Stop when it is done."
-5. One task per session works best with free models.
+# Project notes
+
+Agent instructions start at AGENTS.md.
+
+## Building from a fresh clone
+The build needs files that are deliberately not in git: `app/src/main/res/font/f1_display_{regular,bold,italic,wide}.ttf`
+and the artwork PNGs in `app/src/main/res/drawable-nodpi/`. A fresh clone does not compile without them.
+Copy them from the local backup (`P1-assets-backup`). Do not commit them.

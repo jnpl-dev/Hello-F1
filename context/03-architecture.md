@@ -1,24 +1,20 @@
 # Architecture
 
-## Android layout (under app/src/main/java/<package>/)
-- data/Models.kt        @Serializable API models
-- data/JolpicaApi.kt    OkHttp calls
-- data/Repository.kt    fetch, cache, fallback
-- domain/Schedule.kt    pure functions: next session, time remaining
-- work/RefreshWorker.kt periodic refresh
-- widget/F1Widget.kt    Glance UI
-- widget/F1WidgetReceiver.kt
-- MainActivity.kt       "Refresh now" button and favourites
+## Under app/src/main/java/com/example/f1widget/
+- data/     API models, OkHttp calls, Repository (fetch, DataStore cache, snapshot), bundled calendar
+- domain/   pure functions: schedule, formatting, weather, circuit keys
+- work/     periodic and one-off refresh
+- widget/   one Glance widget per file, shared theme, states and images, receivers, updater
+- ui/       Compose screens, theme, widget previews, pin help
+- MainActivity (app), WidgetConfigActivity (per-widget driver/team choice and pin callback)
 
 ## Data flow
-RefreshWorker -> Repository -> DataStore (raw JSON + timestamp) -> F1Widget.updateAll()
-The widget only reads the cache. It never calls the network itself.
+RefreshWorker (every 3 h) or the app's Refresh -> Repository -> DataStore (raw JSON) -> widgets and app
+collect `Repository.snapshots`. Widgets only read the cache.
+Time-based widgets also re-render every 30 minutes (`updatePeriodMillis`), with no network.
 
-## iOS
-scriptable/f1-widget.js: load (network, else file cache) -> pick session -> build ListWidget.
-
-## Shared rules (both platforms)
-- Next session = earliest session in `current/next` whose start is after now.
-  If all have started, show the race until 3 hours after its start, then off-season/refreshing.
-- Refresh every 3 hours.
+## Rules
+- The next session is the earliest session whose start is after now; a race stays up 3 hours.
+- Races = the API's next race plus the cached season from yesterday on.
+- A 404 means "not published yet". Empty standings or results never replace cached ones.
 - Store times as UTC, format to local only for display.

@@ -119,6 +119,3 @@ fun timetable(race: Race?): List<Pair<SessionType, Instant?>> {
     if (timed.any { it.type != SessionType.RACE }) return timed.map { it.type to it.start }
     return DefaultSessions.map { type -> type to timed.firstOrNull { it.type == type }?.start }
 }
-
-fun sessionByType(race: Race, type: SessionType): ScheduledSession? =
-    scheduleFor(race).firstOrNull { it.type == type }

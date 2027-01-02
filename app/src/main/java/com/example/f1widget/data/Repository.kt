@@ -220,40 +220,6 @@ class Repository(
         return runCatching { id to api.fetchWeather(latitude, longitude) }.getOrNull()
     }
 
-    suspend fun races(): List<Race> =
-        decode(prefs()[CacheKeys.races])?.mrData?.raceTable?.races.orEmpty()
-
-    suspend fun driverStandings(): List<DriverStanding> =
-        decode(prefs()[CacheKeys.driverStandings])?.mrData?.standingsTable?.standingsLists?.firstOrNull()
-            ?.driverStandings.orEmpty()
-
-    suspend fun constructorStandings(): List<ConstructorStanding> =
-        decode(prefs()[CacheKeys.constructorStandings])?.mrData?.standingsTable?.standingsLists?.firstOrNull()
-            ?.constructorStandings.orEmpty()
-
-    suspend fun lastRace(): Race? =
-        decode(prefs()[CacheKeys.results])?.mrData?.raceTable?.races?.firstOrNull()
-
-    suspend fun lastResults(): List<RaceResult> = lastRace()?.results.orEmpty()
-
-    suspend fun nextQualifyingRace(): Race? =
-        decode(prefs()[CacheKeys.qualifying])?.mrData?.raceTable?.races?.firstOrNull()
-
-    suspend fun nextQualifying(): List<QualifyingResult> =
-        nextQualifyingRace()?.qualifyingResults.orEmpty()
-
-    suspend fun weather(): WeatherResponse? =
-        prefs()[CacheKeys.weather]?.let { raw ->
-            runCatching { json.decodeFromString<WeatherResponse>(raw) }.getOrNull()
-        }
-
-    suspend fun lastUpdated(): Instant? =
-        prefs()[CacheKeys.updatedAt]?.let { Instant.ofEpochMilli(it) }
-
-    suspend fun favouriteDriverId(): String? = prefs()[CacheKeys.favouriteDriver]
-
-    suspend fun favouriteConstructorId(): String? = prefs()[CacheKeys.favouriteConstructor]
-
     suspend fun setFavouriteDriver(driverId: String?) =
         setFavourite(CacheKeys.favouriteDriver, driverId)
 

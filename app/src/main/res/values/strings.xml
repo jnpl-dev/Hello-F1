@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Formula</string>
     <!-- vivo prints the application label under each widget; zero-width keeps it empty. -->
     <string name="widget_caption">\u200B</string>
     <string name="widget_race_countdown">Formula Race Countdown</string>

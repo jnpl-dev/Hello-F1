@@ -87,8 +87,6 @@ data class WidgetMetrics(val width: Float, val height: Float) {
     fun innerHeight(padding: Int = 12): Float =
         if (!valid) Float.MAX_VALUE else (height - padding * 2).coerceAtLeast(20f)
 
-    fun widthFraction(fraction: Float, padding: Int = 12): Float = innerWidth(padding) * fraction
-
     fun heightFraction(fraction: Float, padding: Int = 12): Float = innerHeight(padding) * fraction
 }
 
@@ -541,50 +539,6 @@ fun ImageCard(
     }
 }
 
-@Composable
-fun SolidBox(
-    color: Int,
-    modifier: GlanceModifier = GlanceModifier,
-    corner: Int = 12,
-    content: @Composable () -> Unit = {}
-) {
-    Box(
-        modifier = modifier
-            .background(ColorProvider(Color(color)))
-            .cornerRadius(corner.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        content()
-    }
-}
-
-@Composable
-fun Placeholder(
-    @DrawableRes background: Int,
-    label: String,
-    modifier: GlanceModifier = GlanceModifier,
-    labelColor: Int = Pal.Text,
-    labelSize: Float = 11f,
-    labelBold: Boolean = true,
-    labelItalic: Boolean = false,
-    maxWidth: Float? = null
-) {
-    Box(
-        modifier = modifier.background(ImageProvider(background), contentScale = ContentScale.FillBounds),
-        contentAlignment = Alignment.Center
-    ) {
-        F1Text(
-            text = label,
-            size = labelSize,
-            color = labelColor,
-            bold = labelBold,
-            italic = labelItalic,
-            maxWidth = maxWidth,
-            maxLines = 2
-        )
-    }
-}
-
 enum class MediaShape { PORTRAIT, CIRCLE, LOGO, CAR, TRACK, GRID }
 enum class MediaTone { WHITE, AMBER, BLUE, RED }
 
@@ -628,19 +582,4 @@ fun MediaSlot(
             )
         }
     }
-}
-
-@Composable
-fun RowScopeThinSpacer() {
-    Spacer(GlanceModifier.width(4.dp))
-}
-
-@Composable
-fun VerticalSpacer(height: Int) {
-    Spacer(GlanceModifier.height(height.dp))
-}
-
-@Composable
-fun HorizontalSpacer(width: Int) {
-    Spacer(GlanceModifier.width(width.dp))
 }

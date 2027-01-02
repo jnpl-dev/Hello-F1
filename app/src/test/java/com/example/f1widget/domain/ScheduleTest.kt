@@ -133,27 +133,4 @@ class ScheduleTest {
     fun emptyRaceListReturnsNoSession() {
         assertNull(nextSession(emptyList(), instant("2026-03-05T00:00:00Z")))
     }
-
-    @Test
-    fun timeRemainingFormatsAsOfNow() {
-        assertNull(formatTimeRemaining(instant("2026-03-08T04:00:00Z"), instant("2026-03-08T04:00:00Z")))
-        assertNull(formatTimeRemaining(instant("2026-03-08T04:00:01Z"), instant("2026-03-08T04:00:00Z")))
-
-        assertEquals(
-            "in 2d 4h",
-            formatTimeRemaining(instant("2026-03-06T00:00:00Z"), instant("2026-03-08T04:00:00Z"))
-        )
-        assertEquals(
-            "in 3h 30m",
-            formatTimeRemaining(instant("2026-03-06T00:00:00Z"), instant("2026-03-06T03:30:00Z"))
-        )
-        assertEquals(
-            "in 45m",
-            formatTimeRemaining(instant("2026-03-06T00:00:00Z"), instant("2026-03-06T00:45:00Z"))
-        )
-        assertEquals(
-            "in <1m",
-            formatTimeRemaining(instant("2026-03-06T00:00:00Z"), instant("2026-03-06T00:00:30Z"))
-        )
-    }
 }
